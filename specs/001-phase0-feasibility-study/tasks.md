@@ -66,12 +66,12 @@ description: "Phase 0 技術フィージビリティ調査の実装タスク一�
 
 ### Implementation for User Story 1
 
-- [ ] T008 [P] [US1] Implement `src/statusProvider.ts` — Approach 1: `vscode.lm.selectChatModels({ vendor: 'copilot' })` で Copilot モデル利用可否を確認し、結果をコンソールに出力する
-- [ ] T009 [P] [US1] Implement Approach 2: `vscode.chat.createChatParticipant` で自前の ChatParticipant `shachiku-ai.monitor` を作成し、リクエスト受信 → sendRequest → 応答完了のライフサイクルをコンソールに記録する
-- [ ] T010 [P] [US1] Implement Approach 3: `vscode.workspace.onDidChangeTextDocument` でエディタ変更イベントを監視し、変更量・頻度をバッファリングして Copilot アクティビティを推論する基礎コードを実装する
-- [ ] T011 [P] [US1] Implement Approach 4: `vscode.languages.registerInlineCompletionItemProvider` で補完トリガーを監視し、`triggerKind` (Invoke/Automatic) を記録する
-- [ ] T012 [P] [US1] Implement Approach 5: `vscode.tasks.onDidStartTask` / `onDidEndTask` でタスク開始・終了を検知し、コンソールに記録する
-- [ ] T013 [US1] Implement Approach 6 (optional): `vscode.lm.getAccessInformation` で Copilot モデルへのアクセス権限を確認する
+- [X] T008 [P] [US1] Implement `src/statusProvider.ts` — Approach 1: `vscode.lm.selectChatModels({ vendor: 'copilot' })` で Copilot モデル利用可否を確認し、結果をコンソールに出力する
+- [X] T009 [P] [US1] Implement Approach 2: `vscode.chat.createChatParticipant` で自前の ChatParticipant `shachiku-ai.monitor` を作成し、リクエスト受信 → sendRequest → 応答完了のライフサイクルをコンソールに記録する
+- [X] T010 [P] [US1] Implement Approach 3: `vscode.workspace.onDidChangeTextDocument` でエディタ変更イベントを監視し、変更量・頻度をバッファリングして Copilot アクティビティを推論する基礎コードを実装する
+- [X] T011 [P] [US1] Implement Approach 4: `vscode.languages.registerInlineCompletionItemProvider` で補完トリガーを監視し、`triggerKind` (Invoke/Automatic) を記録する
+- [X] T012 [P] [US1] Implement Approach 5: `vscode.tasks.onDidStartTask` / `onDidEndTask` でタスク開始・終了を検知し、コンソールに記録する
+- [X] T013 [US1] Implement Approach 6 (optional): `vscode.lm.getAccessInformation` で Copilot モデルへのアクセス権限を確認する
 
 **Checkpoint**: コマンドパレット → 「開発者: コンソールの切り替え」で各アプローチのログが出力されている
 
@@ -87,22 +87,22 @@ description: "Phase 0 技術フィージビリティ調査の実装タスク一�
 
 ### Implementation for User Story 2
 
-- [ ] T014 [P] [US2] Implement Canvas 2D character rendering in `media/canvas.js`:
+- [X] T014 [P] [US2] Implement Canvas 2D character rendering in `media/canvas.js`:
   - `requestAnimationFrame` ベースのアニメーションループ
   - ドット絵パターンデータを 2D 配列で保持し、`ctx.fillRect()` で描画
   - キャラクターの状態管理（currentState, position, facingRight）
   - アニメーションフレーム切り替えロジック
-- [ ] T015 [P] [US2] Implement `commuting_in` animation: キャラクターが左から中央に歩いて移動するアニメーション
-- [ ] T016 [P] [US2] Implement `working` animation: キーボードを叩くタイピングモーション（腕の上下運動）
-- [ ] T017 [P] [US2] Implement `coffee_break` animation: コーヒーカップに手を伸ばして飲む動作
-- [ ] T018 [P] [US2] Implement `error` animation: 机に突っ伏して頭を抱える動作
-- [ ] T019 [P] [US2] Implement `celebrating` animation: 小さなガッツポーズ
-- [ ] T020 [P] [US2] Implement `overtime` animation: 疲れた表情＋ため息（肩を落とす）
-- [ ] T021 [P] [US2] Implement `commuting_out` animation: 荷物をまとめて右に歩いていく
-- [ ] T022 [P] [US2] Implement `react_click` animation: 振り返りリアクション（任意の状態から割り込み可能、終了後復帰）
-- [ ] T023 [US2] Implement `nameGenerator.ts`: 日本企業風のランダム社員名生成（リスト定義 + ランダム選択）。Phase 0 では固定名 "社員" を使用し、関数のみ実装。生成した名前を `panel.ts` 経由で WebView に `setCharacterName` メッセージとして送信し、キャラクター名として表示する
-- [ ] T024 [US2] Implement mouse click handler: Canvas クリック検出 → `acquireVsCodeApi().postMessage({ command: 'characterClicked' })` → 拡張機能側で `react_click` を発行
-- [ ] T025 [US2] Wire up `extension.ts` ↔ `panel.ts`: activate() で panel.ts を初期化し、パネル表示時に出勤アニメーションを発行。dispose() でクリーンアップ
+- [X] T015 [P] [US2] Implement `commuting_in` animation: キャラクターが左から中央に歩いて移動するアニメーション
+- [X] T016 [P] [US2] Implement `working` animation: キーボードを叩くタイピングモーション（腕の上下運動）
+- [X] T017 [P] [US2] Implement `coffee_break` animation: コーヒーカップに手を伸ばして飲む動作
+- [X] T018 [P] [US2] Implement `error` animation: 机に突っ伏して頭を抱える動作
+- [X] T019 [P] [US2] Implement `celebrating` animation: 小さなガッツポーズ
+- [X] T020 [P] [US2] Implement `overtime` animation: 疲れた表情＋ため息（肩を落とす）
+- [X] T021 [P] [US2] Implement `commuting_out` animation: 荷物をまとめて右に歩いていく
+- [X] T022 [P] [US2] Implement `react_click` animation: 振り返りリアクション（任意の状態から割り込み可能、終了後復帰）
+- [X] T023 [US2] Implement `nameGenerator.ts`: 日本企業風のランダム社員名生成（リスト定義 + ランダム選択）。Phase 0 では固定名 "社員" を使用し、関数のみ実装。生成した名前を `panel.ts` 経由で WebView に `setCharacterName` メッセージとして送信し、キャラクター名として表示する
+- [X] T024 [US2] Implement mouse click handler: Canvas クリック検出 → `acquireVsCodeApi().postMessage({ command: 'characterClicked' })` → 拡張機能側で `react_click` を発行
+- [X] T025 [US2] Wire up `extension.ts` ↔ `panel.ts`: activate() で panel.ts を初期化し、パネル表示時に出勤アニメーションを発行。dispose() でクリーンアップ
 
 **Checkpoint**: コマンドパレット → 「社畜AI: 表示/非表示切替」でトグル動作確認。キャラクタークリックでリアクション
 
