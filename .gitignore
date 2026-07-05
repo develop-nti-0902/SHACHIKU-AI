@@ -1,0 +1,31 @@
+# Rust (SHACHIKU-AI CLI)
+target/
+debug/
+release/
+*.rs.bk
+*.rlib
+*.prof*
+
+# Node.js / TypeScript (extension)
+node_modules/
+out/
+dist/
+build/
+*.log
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Test
+coverage/
+.vscode-test/

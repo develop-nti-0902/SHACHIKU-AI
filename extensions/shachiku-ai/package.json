@@ -1,0 +1,72 @@
+{
+  "name": "shachiku-ai",
+  "displayName": "社畜AI",
+  "description": "VS Code 上で AI エージェント（GitHub Copilot）の動作状況を「会社で働く社員」としてユーモラスに表現する拡張機能",
+  "version": "0.1.0",
+  "publisher": "shachiku-ai",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SHACHIKU-AI/shachiku-ai.git"
+  },
+  "engines": {
+    "vscode": "^1.127.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "shachiku-ai.showPanel",
+        "title": "社畜AI: オフィスを表示"
+      },
+      {
+        "command": "shachiku-ai.hidePanel",
+        "title": "社畜AI: オフィスを非表示"
+      },
+      {
+        "command": "shachiku-ai.togglePanel",
+        "title": "社畜AI: 表示/非表示切替"
+      }
+    ],
+    "configuration": {
+      "title": "社畜AI",
+      "properties": {
+        "shachiku-ai.panelVisible": {
+          "type": "boolean",
+          "default": true,
+          "description": "起動時のパネル表示状態"
+        },
+        "shachiku-ai.characterName": {
+          "type": "string",
+          "default": "社員",
+          "description": "キャラクター名"
+        }
+      }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "shachiku-ai.officeView",
+          "name": "社畜AI オフィス"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "tsc --noEmit",
+    "pretest": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@types/vscode": "^1.125.0",
+    "typescript": "^5.9.3"
+  }
+}

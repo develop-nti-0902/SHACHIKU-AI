@@ -20,10 +20,10 @@ description: "Phase 0 技術フィージビリティ調査の実装タスク一�
 
 **Purpose**: VS Code Extension のプロジェクト構造をスキャフォールディングする
 
-- [ ] T001 Create VS Code Extension project structure in `extensions/shachiku-ai/` with `package.json`, `tsconfig.json`, `.vscode/launch.json`, `.vscode/tasks.json`
-- [ ] T002 [P] Configure `package.json` with extension manifest: publisher, activation events (`onStartupFinished`), contributes.commands (3 コマンド), contributes.configuration (2 設定), contributes.views
-- [ ] T003 [P] Install dependencies: `@types/vscode`, TypeScript, and configure `tsconfig.json` with strict mode
-- [ ] T004 Create extension entry point `src/extension.ts` with `activate()` / `deactivate()` skeleton and command registrations (`shachiku-ai.showPanel`, `shachiku-ai.hidePanel`, `shachiku-ai.togglePanel`)
+- [X] T001 Create VS Code Extension project structure in `extensions/shachiku-ai/` with `package.json`, `tsconfig.json`, `.vscode/launch.json`, `.vscode/tasks.json`
+- [X] T002 [P] Configure `package.json` with extension manifest: publisher, activation events (`onStartupFinished`), contributes.commands (3 コマンド), contributes.configuration (2 設定), contributes.views
+- [X] T003 [P] Install dependencies: `@types/vscode`, TypeScript, and configure `tsconfig.json` with strict mode
+- [X] T004 Create extension entry point `src/extension.ts` with `activate()` / `deactivate()` skeleton and command registrations (`shachiku-ai.showPanel`, `shachiku-ai.hidePanel`, `shachiku-ai.togglePanel`)
 
 **Checkpoint**: `F5` で Extension Development Host が起動し、コマンドパレットに 3 つの社畜AIコマンドが表示される
 
