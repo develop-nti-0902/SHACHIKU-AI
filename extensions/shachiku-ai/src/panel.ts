@@ -82,28 +82,36 @@ export class PanelManager implements vscode.Disposable {
   }
 
   private _getHtmlContent(): string {
+    const webview = this._panel?.webview;
+    if (!webview) {
+      return '<html><body></body></html>';
+    }
+
+    const styleUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._context.extensionUri, 'media', 'style.css')
+    );
+    const canvasUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._context.extensionUri, 'media', 'canvas.js')
+    );
+
     return `<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
-  <link rel="stylesheet" href="${this._getMediaUri('style.css')}">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src ${webview.cspSource} 'unsafe-inline'; img-src data: ${webview.cspSource};">
+  <link rel="stylesheet" href="${styleUri}">
   <title>社畜AI オフィス</title>
 </head>
 <body>
   <div id="app">
-    <canvas id="character-canvas" width="240" height="160"></canvas>
+    <canvas id="character-canvas" width="240" height="130"></canvas>
     <div id="state-text">起動中…</div>
   </div>
-  <script src="${this._getMediaUri('canvas.js')}"></script>
+  <script src="${canvasUri}"></script>
 </body>
 </html>`;
-  }
-
-  private _getMediaUri(filename: string): string {
-    const uri = vscode.Uri.joinPath(this._context.extensionUri, 'media', filename);
-    return this._panel?.webview.asWebviewUri(uri).toString() || '';
   }
 
   dispose(): void {

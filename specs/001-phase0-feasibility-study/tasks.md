@@ -35,18 +35,18 @@ description: "Phase 0 技術フィージビリティ調査の実装タスク一�
 
 **⚠️ CRITICAL**: US2 の作業はこの Phase に依存する
 
-- [ ] T005 Implement `src/panel.ts` — WebViewPanel manager responsible for:
+- [X] T005 Implement `src/panel.ts` — WebViewPanel manager responsible for:
   - Creating the WebView panel in the bottom-right area (240×160 default)
   - Managing panel lifecycle (create, reveal, dispose)
   - Post-message dispatcher (setAnimationState, setCharacterName, setStateText, setVisibility)
   - Message receiver (ready, characterClicked)
-- [ ] T006 [P] Create `media/index.html` — WebView entry point with:
+- [X] T006 [P] Create `media/index.html` — WebView entry point with:
   - Canvas element for character rendering
   - State text display area
   - `acquireVsCodeApi()` initialization
   - `window.addEventListener('message', ...)` listener with command switch
   - `ready` message sent on DOMContentLoaded
-- [ ] T007 [P] Create `media/style.css` — WebView styling with:
+- [X] T007 [P] Create `media/style.css` — WebView styling with:
   - Office background (CSS gradient or solid color)
   - Canvas container positioning
   - State text styling (bottom of panel)
