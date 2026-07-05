@@ -1,8 +1,8 @@
 # 社畜AI — 技術仕様書
 
-> **Version**: 0.1.0 (構想段階)
+> **Version**: 0.1.1 (Phase 0 調査結果反映)
 > **Related**: [SPECIFICATION.md](./SPECIFICATION.md)（コンセプト・機能仕様）
-> **Status**: 草案 / フィージビリティ検討前
+> **Status**: Phase 0 調査完了 / Section 5 ・ 6 更新済
 
 ---
 
@@ -86,12 +86,21 @@
 
 ### 5.1 検知対象と方式
 
-| 連携対象 | 検知できる状態 | 実装方式 | 優先度 |
-|----------|---------------|---------|--------|
-| GitHub Copilot | リクエスト中／応答生成中／応答完了／エラー | Copilot Extension API (`chatSession` イベント購読) | 1st |
-| VS Code タスク | ビルド中／テスト実行中／完了／失敗 | VS Code Task API (`onDidStartTask`, `onDidEndTask`) | 2nd |
-| Terminal | コマンド実行中／完了 | VS Code Terminal API (`onDidOpenTerminal`, `onDidCloseTerminal`) | 3rd |
-| Git | コミット／プッシュ／マージ中 | VS Code Git Extension API | Future |
+| 連携対象 | 検知できる状態 | 実装方式 | 優先度 | Phase 0 評価 |
+|----------|---------------|---------|--------|-------------|
+| GitHub Copilot | リクエスト中／応答生成中／応答完了／エラー | **ハイブリッド推論** (1) `lm.selectChatModels` で利用可能性確認, (2) エディタイベントバッファリング分析によるヒューリスティック推論, (3) 自前 ChatParticipant のライフサイクル検知 | 1st | ⚠️ `chatSession` 購読は不可。公開 API のみでは確定的検知不可。複数の間接手法を組み合わせた推論が必要 |
+| VS Code タスク | ビルド中／テスト実行中／完了／失敗 | VS Code Task API (`onDidStartTask`, `onDidEndTask`) | 2nd | ✅ Feasible。タスク開始・終了を確定的に検知可能 |
+| Terminal | コマンド実行中／完了 | VS Code Terminal API (`onDidOpenTerminal`, `onDidCloseTerminal`) | 3rd | ✅ Feasible。ターミナル開閉を検知可能 |
+| Git | コミット／プッシュ／マージ中 | VS Code Git Extension API | Future | — |
+
+**Phase 0 調査結果の要点**:
+- `chatSession` イベントは公開 Extension API として提供されていない
+- `vscode.lm.selectChatModels({ vendor: 'copilot' })` で Copilot の利用有無は確認できる
+- Copilot の動作状態（生成中／完了）は、エディタ変更パターンの統計的分析で推論する（確定的ではない）
+- 代替として自前の ChatParticipant を実装し、そのリクエストライフサイクルを状態検知の参考指標とする
+- Proposed API (`languageModelProxy`) は将来の選択肢として記録。Phase 1 で安定化状況を再評価
+
+> **参照**: Phase 0 調査の詳細は [research.md](../specs/001-phase0-feasibility-study/research.md) を参照。
 
 ### 5.2 状態変化からアニメーションへのマッピング
 
@@ -111,7 +120,7 @@
 
 | # | リスク | 影響 | 対策案 |
 |---|--------|------|--------|
-| TR-01 | Copilot がセッション状態を公開する API を提供していない | コア機能の実現不可 | タスクランナーやターミナル状態を代替検知源として調査。GitHub Copilot の更新動向を継続監視 |
+| TR-01 | Copilot がセッション状態を公開する API を提供していない | コア機能の実現不可 | 【Phase 0 確定】`chatSession` は非公開。対策: (1) `lm.selectChatModels` で利用可能性確認, (2) エディタイベントの統計的推論エンジンで代替, (3) 自前 ChatParticipant のライフサイクルを併用。確定的検知は不可能なため、エンターテインメント性を損なわない「推論ベースの状態推定」を前提に Phase 1 を設計する |
 | TR-02 | Webview のパフォーマンス負荷が許容値を超える | 開発体験の低下 | Canvas + Spritesheet 採用、vscode-pets の1%未満を目標に最適化。必要に応じてフレームレートを30fpsに制限 |
 | TR-03 | アニメーションアセットの作成コストが想定を超える | 開発期間の長期化 | ピクセルアートに特化、7状態＋1インタラクションに限定。OSS としてコミュニティからのアセットコントリビューションを受け付ける体制を整備 |
 
