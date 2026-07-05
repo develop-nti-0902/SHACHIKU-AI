@@ -138,4 +138,55 @@
 
 ---
 
+## 8. Phase 0 フィージビリティ評価結果
+
+**評価日**: 2026-07-05
+
+### 8.1 Copilot 状態検知 — アプローチ別評価
+
+| # | アプローチ | API | Feasibility | 決定 |
+|---|-----------|-----|-------------|------|
+| 1 | `lm.selectChatModels` | 公開 API ✅ | **Feasible** (限定的) | **採用** — Copilot 利用有無の確認に有用。ただし状態の推移は検知不可 |
+| 2 | ChatParticipant ライフサイクル | 公開 API ✅ | **Feasible** (限定的) | **補助的に採用** — 自前参加者のリクエスト状態のみ検知可能。Copilot Chat は監視不可 |
+| 3 | エディタイベントバッファリング推論 | 公開 API ✅ | **Partial** | **補助的に採用** — 変更パターンから統計的推論。確定的ではないが、参考指標として有用 |
+| 4 | InlineCompletionItemProvider | 公開 API ✅ | **Feasible** (参考) | **補助的に採用** — 補完トリガーの監視は可能。Copilot 生成と直接の相関はない |
+| 5 | Task API (onDidStartTask/EndTask) | 公開 API ✅ | **Feasible** | **将来採用** — VS Code タスクの状態検知に有用。Copilot 状態ではない |
+| 6 | `lm.getAccessInformation` | 公開 API ❌ (1.125.0) | **Not Available** | **将来再評価** — Proposed API が安定化した場合に検討 |
+
+### 8.2 Phase 0 検証で確認したエッジケース
+
+| # | エッジケース | 影響 | 対策 |
+|---|-------------|------|------|
+| EC-01 | Copilot 未インストール or 無効 | 全てのモデル検索が空リストを返す | `lm.selectChatModels` の結果が空の場合、静かにフォールバック。エラーログは出力しない |
+| EC-02 | Copilot 契約なし (Free プラン) | Copilot Chat は使用不可でも `lm.selectChatModels` は空を返す | Copilot Chat なしでもエンタメ価値は維持可能（Task/Editor イベントのみで動作） |
+| EC-03 | 複数セッションの競合 | 同時に複数の ChatParticipant がアクティブな場合の競合 | 各参加者は独立したセッションとして動作。競合は発生しない |
+| EC-04 | 拡張機能起動直後の競合 | `onStartupFinished` 発火直後の API 呼び出しが未準備の場合がある | `activate()` 内で非同期初期化し、API 利用前に `await` で準備を待つ |
+| EC-05 | WebView リソース制限 (hidden) | パネル非表示時に `retainContextWhenHidden` でもメモリ使用量が増加 | `onDidChangeViewState` で可視状態変化を検知し、非表示時は rAF 停止 |
+| EC-06 | WebView の再作成 | パネル dispose → 再作成時にメッセージキューイングの競合 | `ready` メッセージを待ってから初回メッセージを送信するハンドシェイク方式 |
+| EC-07 | reduced-motion 設定 | ユーザーがアニメーション軽減設定を有効にしている場合 | アニメーション開始前に `context.extension.vscode.reducedMotion()` を確認 |
+
+### 8.3 Phase 1 (MVP) 移行判断
+
+**Status: Go with limitations** ✅
+
+**判断根拠**:
+
+| 判断基準 | 評価 | 詳細 |
+|---------|------|------|
+| Copilot 状態検知の技術的実現性 | ⚠️ Partial | 確定的検知不可。推論エンジンベースの状態推定で代替。Phase 0 で検証した全 5 アプローチを組み合わせたハイブリッド戦略を推奨 |
+| WebView 表示・アニメーションの技術的実現性 | ✅ Feasible | Canvas 2D + requestAnimationFrame で実現可能。Phase 0 プロトタイプで 9 種類のアニメーション動作確認済み |
+| パフォーマンス目標達成度 | ✅ Feasible | 全指標（メモリ 30MB、CPU ほぼ0%、60fps）の達成見込み。Phase 1 で実測検証が必要 |
+| マウスインタラクション | ✅ Feasible | メッセージパッシングで実装可能。Phase 0 でハンドシェイク方式を確立 |
+| 表示/非表示トグル | ✅ Feasible | コマンド登録 + panel.reveal/dispose で実装可能 |
+
+**制約事項**:
+1. Copilot 状態は「推論エンジン」ベースとする（`chatSession` 購読は不可能）
+2. TECHNICAL_SPEC.md の Section 5.1 のハイブリッド推論方式を正式な設計とする
+3. SPECIFICATION.md のリスク R-01 の対策案を確定版に更新
+4. Proposed API (`languageModelProxy`) は Phase 1 で安定化状況を再評価
+
+**推奨**: Phase 1 に移行し、MVP の設計・実装を開始する。
+
+---
+
 **© 2026 SHACHIKU-AI Project**

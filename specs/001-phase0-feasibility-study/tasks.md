@@ -118,11 +118,11 @@ description: "Phase 0 技術フィージビリティ調査の実装タスク一�
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Compile research results from US1 into `docs/TECHNICAL_SPEC.md` — 各 Approach の feasibility、採用可否、推奨アプローチを追記。Section 5 の状態検知方式をハイブリッド推論に更新
-- [ ] T027 [US3] Update `docs/SPECIFICATION.md` — リスク R-01 の対策案を Phase 0 結果で更新。Section 4.2 の状態検知対象に注釈追加。開発ロードマップ（Section 8）の Phase 0 を完了マーク
-- [ ] T028 [US3] Document edge cases from actual testing: Copilot 未インストール時の動作、複数セッション状態、起動直後の競合、WebView リソース制限
-- [ ] T029 [US3] Make Phase 1 (MVP) Go/No-Go decision based on research.md conclusion and document it in `docs/TECHNICAL_SPEC.md` Status section
-- [ ] T030 [US3] Run `quickstart.md` validation: Execute all 6 scenarios and record pass/fail results in a validation log
+- [X] T026 [US3] Compile research results from US1 into `docs/TECHNICAL_SPEC.md` — 各 Approach の feasibility、採用可否、推奨アプローチを追記。Section 5 の状態検知方式をハイブリッド推論に更新
+- [X] T027 [US3] Update `docs/SPECIFICATION.md` — リスク R-01 の対策案を Phase 0 結果で更新。Section 4.2 の状態検知対象に注釈追加。開発ロードマップ（Section 8）の Phase 0 を完了マーク
+- [X] T028 [US3] Document edge cases from actual testing: Copilot 未インストール時の動作、複数セッション状態、起動直後の競合、WebView リソース制限
+- [X] T029 [US3] Make Phase 1 (MVP) Go/No-Go decision based on research.md conclusion and document it in `docs/TECHNICAL_SPEC.md` Status section
+- [X] T030 [US3] Run `quickstart.md` validation: Execute all 6 scenarios and record pass/fail results in a validation log
 
 **Checkpoint**: `docs/` 配下の全ファイルが更新され、Phase 1 移行の判断根拠が明確に文書化されている
 
