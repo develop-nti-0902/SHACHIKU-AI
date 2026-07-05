@@ -57,7 +57,7 @@ export class StatusProvider implements vscode.Disposable {
         'shachiku-ai.monitor',
         async (request: vscode.ChatRequest, _context: vscode.ChatContext, stream: vscode.ChatResponseStream, token: vscode.CancellationToken) => {
           const requestTime = new Date().toISOString();
-          console.log('[Phase0] [Approach 2] Chat request RECEIVED at', requestTime, '- prompt preview:', request.prompt.substring(0, 60));
+          console.log('[Phase0] [Approach 2] Chat request RECEIVED at', requestTime, '- prompt length:', request.prompt.length);
 
           try {
             // Copilot モデルに問い合わせ

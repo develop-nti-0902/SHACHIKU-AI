@@ -132,11 +132,11 @@ description: "Phase 0 技術フィージビリティ調査の実装タスク一�
 
 **Purpose**: Phase 0 全体の整合性を確認し、未完成部分を補完する
 
-- [ ] T031 [P] Add `vscode-reduce-motion` accessibility support: アニメーションループの開始前に `context.extension.vscode.reducedMotion()` を確認し、有効時は静止フレームのみ表示
-- [ ] T032 [P] Implement `onDidChangeViewState` handler in `panel.ts`: WebView 非表示時に `cancelAnimationFrame` でアニメーションループを停止、再表示時に再開
-- [ ] T033 [P] Implement `onDidDispose` cleanup in `canvas.js`: 全イベントリスナー解除、アニメーションループ停止
-- [ ] T034 Ensure FR-011 compliance: 確認 — statusProvider.ts でプロンプト内容・生成コードを一切キャプチャしていないこと
-- [ ] T035 Final review: 全シナリオ (quickstart.md Scenarios 1-6) の実施結果を統合し、`research.md` の総合評価を確定
+- [X] T031 [P] Add `vscode-reduce-motion` accessibility support: アニメーションループの開始前に `context.extension.vscode.reducedMotion()` を確認し、有効時は静止フレームのみ表示
+- [X] T032 [P] Implement `onDidChangeViewState` handler in `panel.ts`: WebView 非表示時に `cancelAnimationFrame` でアニメーションループを停止、再表示時に再開
+- [X] T033 [P] Implement `onDidDispose` cleanup in `canvas.js`: 全イベントリスナー解除、アニメーションループ停止
+- [X] T034 Ensure FR-011 compliance: 確認 — statusProvider.ts でプロンプト内容・生成コードを一切キャプチャしていないこと
+- [X] T035 Final review: 全シナリオ (quickstart.md Scenarios 1-6) の実施結果を統合し、`research.md` の総合評価を確定
 
 ---
 

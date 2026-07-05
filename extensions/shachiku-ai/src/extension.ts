@@ -8,8 +8,14 @@ let statusProvider: StatusProvider | undefined;
 export function activate(context: vscode.ExtensionContext): void {
   console.log('[社畜AI] Activating extension...');
 
+  // Check for reduced motion preference (accessibility)
+  const reducedMotion = checkReducedMotion();
+  if (reducedMotion) {
+    console.log('[社畜AI] Reduced motion mode enabled (accessibility)');
+  }
+
   // Initialize the WebView panel manager
-  panelManager = new PanelManager(context);
+  panelManager = new PanelManager(context, reducedMotion);
 
   // Register commands
   const showPanelCommand = vscode.commands.registerCommand('shachiku-ai.showPanel', () => {
@@ -59,4 +65,21 @@ export function deactivate(): void {
   }
 
   console.log('[社畜AI] Extension deactivated');
+}
+
+/**
+ * Check if VS Code's reduced motion accessibility setting is enabled.
+ * Falls back to false if the API is not available.
+ */
+function checkReducedMotion(): boolean {
+  try {
+    // Try accessing reducedMotion API if available (VS Code 1.127+)
+    const env = vscode.env as { reducedMotion?: boolean };
+    if (typeof env.reducedMotion === 'boolean') {
+      return env.reducedMotion;
+    }
+  } catch {
+    // API not available, ignore
+  }
+  return false;
 }

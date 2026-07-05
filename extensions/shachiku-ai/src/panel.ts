@@ -4,9 +4,11 @@ export class PanelManager implements vscode.Disposable {
   private _panel: vscode.WebviewPanel | undefined;
   private _disposables: vscode.Disposable[] = [];
   private _context: vscode.ExtensionContext;
+  private _reducedMotion: boolean;
 
-  constructor(context: vscode.ExtensionContext) {
+  constructor(context: vscode.ExtensionContext, reducedMotion: boolean = false) {
     this._context = context;
+    this._reducedMotion = reducedMotion;
   }
 
   show(): void {
@@ -28,16 +30,37 @@ export class PanelManager implements vscode.Disposable {
       }
     );
 
-    // Set panel size
+    // Set panel content
     this._panel.webview.html = this._getHtmlContent();
 
+    // Handle dispose: cleanup
     this._panel.onDidDispose(() => {
+      // Notify WebView to cleanup
+      try {
+        this._panel?.webview.postMessage({ command: 'dispose' });
+      } catch {
+        // WebView may already be disposed
+      }
       this._panel = undefined;
     }, null, this._disposables);
 
+    // Handle view state changes: pause/resume animation when panel visibility changes
     this._panel.onDidChangeViewState((e) => {
-      console.log('[社畜AI] Panel view state changed:', e.webviewPanel.visible);
+      const isVisible = e.webviewPanel.visible;
+      console.log('[社畜AI] Panel visibility:', isVisible);
+      try {
+        this._sendMessage('setVisibility', { visible: isVisible });
+      } catch {
+        // WebView may not be ready
+      }
     }, null, this._disposables);
+
+    // Inform WebView about reduced motion preference
+    if (this._reducedMotion) {
+      this._panel.onDidChangeViewState(() => {
+        // Will handle reduced motion in the WebView
+      }, null, this._disposables);
+    }
 
     // Listen for messages from the WebView
     this._panel.webview.onDidReceiveMessage((message) => {

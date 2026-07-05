@@ -846,13 +846,44 @@
 
   // Window の setAnimation を上書き (index.html のスタブを置換)
   window.setAnimation = function (animName) {
-    setAnimation(animName);
+    if (animName && CHARACTER_FRAMES[animName]) {
+      setAnimation(animName);
+    }
   };
 
   // キャラクター名設定
   window.setCharacterName = function (name) {
     window.__characterName = name;
   };
+
+  // 表示状態の制御 (panel.ts onDidChangeViewState からの通知)
+  window.setVisibility = function (visible) {
+    if (visible === false) {
+      // パネル非表示時はアニメーション停止
+      stop();
+    } else {
+      // パネル再表示時はアニメーション再開
+      start();
+    }
+  };
+
+  // ============================================================
+  // message リスナー (dispose 通知の受信)
+  // ============================================================
+  window.addEventListener('message', function disposeListener(event) {
+    const message = event.data;
+    if (message.command === 'dispose') {
+      console.log('[社畜AI] Canvas: dispose requested');
+      stop();
+      // 全リスナー解除
+      window.removeEventListener('message', disposeListener);
+      window.__cleanup = null;
+      window.setAnimation = null;
+      window.setCharacterName = null;
+      window.setVisibility = null;
+      console.log('[社畜AI] Canvas: cleanup complete');
+    }
+  });
 
   // 初期化
   start();
