@@ -147,6 +147,20 @@ export function activate(context: vscode.ExtensionContext): void {
   });
   context.subscriptions.push(insertMentionCommand);
 
+  // T038: 初回起動時の @mention 案内通知
+  const mentionNotified = context.globalState.get<boolean>('mentionNotified', false);
+  if (!mentionNotified) {
+    // 少し遅延してから通知（起動完了後）
+    setTimeout(() => {
+      vscode.window.showInformationMessage(
+        '社畜AI: チャットで「@shachiku-ai.monitor」と入力すると状態が連動します！',
+        '了解'
+      ).then(() => {
+        context.globalState.update('mentionNotified', true);
+      });
+    }, 5000);
+  }
+
   // Show panel on startup if configured
   const visible = vscode.workspace.getConfiguration('shachiku-ai').get<boolean>('panelVisible', true);
   if (visible) {

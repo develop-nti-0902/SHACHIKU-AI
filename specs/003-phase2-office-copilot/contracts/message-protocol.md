@@ -114,55 +114,68 @@ Phase 1 の 5 項目を継承し、以下を追加。
 | `shachiku-ai.timeBasedLighting` | `boolean` | `true` | 時間帯による背景色調変化の有効/無効 [NEW] | **2** |
 | `shachiku-ai.officeTheme` | `enum` | `"default"` | オフィス背景テーマ: `"default"` / `"night"` / `"retro"`（Phase 2 は "default" のみ実装）[NEW] | **2** |
 
-## 3. StatusBarMonitor 設計ノート (調査用)
+## 3. StatusBarMonitor (Phase 2 実装)
 
-Phase 2 の StatusBarMonitor 実装において、以下の調査が必要。
+**決定 (2026-07-07): `vscode.lm.selectChatModels` 経由で Copilot モデル可用性を監視**
 
-### 調査項目
+VS Code の Copilot Status Bar 表示状態を直接読み取る public API は存在しない。
+代替として `vscode.lm.selectChatModels({ vendor: 'copilot' })` + `onDidChangeChatModels` イベントで
+Copilot Chat モデルの利用可否を監視する。
 
-1. VS Code 1.127.0 の公開 API で、Copilot Status Bar アイコンの状態を読み取る方法は存在するか？
-   - `vscode.window.createStatusBarItem` → 自前の Status Bar 項目作成は可能
-   - 他拡張機能の Status Bar 項目の状態読取 → API として提供されていない可能性が高い
-2. 代替手段（非公開 API に依存しない範囲）:
-   - `vscode.extensions.getExtension('github.copilot')` で拡張機能の有効/無効状態を取得
-   - Status Bar への自常駐アイコン追加 → ユーザーに `@shachiku-ai.monitor` の利用を促す導線を提供
+| 項目 | 値 |
+|------|-----|
+| 監視対象 | Copilot Chat モデルの可用性 |
+| API | `vscode.lm.selectChatModels()` + `vscode.lm.onDidChangeChatModels` |
+| 信頼度 | 0.9（モデル利用可→`working`, 利用不可→`idle`） |
+| フォールバック | モデル変更イベントの購読に失敗した場合、初期結果のみで運用継続 |
+| 制限 | 真の「編集中/応答生成中」状態は取得不可（モデル可用性のみ） |
 
-### Phase 2 での決定 (2026-07-07)
+### Messenger Protocol
 
-**Status Bar 監視公開 API が存在する場合**:
-- 最優先モニター（信頼度 0.9）として実装
-- Copilot の生成中状態をリアルタイム検知
+```typescript
+// Extension → WebView (setAnimationState 経由)
+// StatusBarMonitor の検出結果は inferenceEngine.integrateSignals() で
+// 全モニターの加重平均に統合され、最終的な状態として通知される。
 
-**Status Bar 監視公開 API が存在しない場合（フォールバック）**:
-- StatusBarMonitor は実装しない
-- 代わりに **ChatParticipant 転送シグナル強化** を実施:
-  - 社畜AI の常駐ステータスバーアイコンを追加（クリックで `@shachiku-ai.monitor` の使い方を表示）
-  - ChatParticipant のリクエスト転送成功率を測定するメトリクス実装
-  - タスクバーアイコンのツールチップに「@shachiku-ai.monitor で状態連動！」と表示
-- 加えて Task API 本格活用（信頼度 0.85）と編集バッファ推論チューニングで補完
+// 追加のマルチシグナル設定メッセージ
+interface SetOfficeBackgroundPayload {
+  elements: OfficeElement[];
+  colors: ColorPalette;
+  pcScreenColors: PcScreenColors;
+  timeOfDay: TimeOfDay;
+  timeBasedLighting: boolean;
+}
 
-→ これにより、Status Bar 監視なしでも Phase 1 比で推論精度は向上する。
+interface InferenceStatePayload {
+  estimatedStatus: 'idle' | 'working' | 'complete' | 'error';
+  confidence: number;
+  activeMonitors: string[];  // ['status_bar', 'task_state', 'chat_participant', 'editor_activity']
+}
+```
 
----
+## 4. ChatParticipant — Phase 2 実装
 
-## 4. ChatParticipant 自動アタッチ 設計ノート (調査用)
+### Track 1（本実装）: @mention + UX 強化
 
-### 課題
+- ステータスバー常駐アイコン (`person` アイコン) を追加
+- クリックでパネルの表示/非表示をトグル
+- ホバー時にツールチップを表示:
+  ```
+  **社畜AI** — オフィスで働くキャラクター
+  チャットで `@shachiku-ai.monitor` と入力して呼び出せます。
+  クリックでパネルを表示/非表示
+  ```
+- コマンド `shachiku-ai.insertMention` 追加（`@shachiku-ai.monitor` を挿入）
+- 初回起動時に InformationMessage で @mention の使い方を案内
 
-標準の `vscode.chat.createChatParticipant` では `@mention` が必須。
-ユーザーが `@shachiku-ai.monitor` を毎回指定することは現実的でない。
+### Track 2（調査結果）: @mention 不要の自動傍受
 
-### Phase 2 での決定 (2026-07-07): 2 トラック方式
+**結論: Phase 2 では採用しない。**
 
-**Track 1 — Phase 2 本実装（@mention + UX 強化）**:
-- `@shachiku-ai.monitor` 方式を前提とし、ユーザーが簡単に呼び出せる UX を実装する
-- 具体的な UX 強化策:
-  - 社畜AI の常駐ステータスバーアイコンを追加（クリックで Copilot Chat を開き、自動的に `@shachiku-ai.monitor` を挿入）
-  - コマンドパレットから「社畜AI: Copilot に監視付きで質問」コマンドを追加
-  - ツールチップに「@shachiku-ai.monitor で状態連動！」と表示
+理由:
+1. `createChatParticipant` の API 仕様上、@mention は必須で自動アタッチ不可
+2. `vscode.chat` 名前空間に全リクエスト傍受 API は存在しない
+3. 非公開 API 依存は Constitution II に違反
+4. Track 1 の UX 強化で十分な実用性を確保可能
 
-**Track 2 — 調査（Phase 3 以降で再評価）**:
-- @mention 不要でリクエストを傍受できる非公開 API の有無を調査する
-- 存在が確認できた場合のみ Phase 3 以降での導入を検討する
-- Constitution II に基づき、非公開 API が存在しても Phase 2 では使用しない
-- Track 2 の調査結果に関わらず Phase 2 の出荷を遅延させない
+詳細な調査結果は `specs/003-phase2-office-copilot/research.md` §Topic 7 を参照。

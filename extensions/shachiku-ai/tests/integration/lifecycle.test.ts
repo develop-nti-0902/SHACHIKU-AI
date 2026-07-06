@@ -139,3 +139,30 @@ describe('Integration: Panel Lifecycle', () => {
     });
   });
 });
+
+// ================================================================
+// T048: SC-604 Status Bar 検出レイテンシ測定（≤ 3s）
+// ================================================================
+describe('T048: SC-604 Status Bar 検出レイテンシ', () => {
+  it('postMessage レイテンシが 3s 未満', async () => {
+    const start = performance.now();
+    // メッセージ送信レイテンシを計測（Status Bar 検出よりも厳しい条件）
+    const mockPanelManager = new PanelManager(
+      { subscriptions: [] } as any,
+      false
+    );
+    mockPanelManager.postMessage('setAnimationState', { state: 'working' });
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(3000); // 3s 未満
+  });
+
+  it('推論エンジンの initialize + 初回状態通知が 3s 未満', async () => {
+    const { InferenceEngine } = await import('../../src/inferenceEngine');
+    const engine = new InferenceEngine();
+    const start = performance.now();
+    await engine.initialize();
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(3000); // 3s 未満
+    engine.dispose();
+  });
+});

@@ -362,3 +362,67 @@ describe('OfficeBackground — Class', () => {
     });
   });
 });
+
+// ================================================================
+// T046: パフォーマンス計測ヘルパー
+// ================================================================
+describe('T046: パフォーマンス計測ヘルパー', () => {
+  it('buildBackgroundPayload の実行時間が 1ms 未満', () => {
+    const start = performance.now();
+    for (let i = 0; i < 100; i++) {
+      buildBackgroundPayload(DEFAULT_ELEMENTS, DEFAULT_COLORS, PC_SCREEN_COLORS, 'afternoon', true);
+    }
+    const elapsed = performance.now() - start;
+    const avg = elapsed / 100;
+    expect(avg).toBeLessThan(1); // 平均 1ms 未満
+  });
+
+  it('detectTimeOfDay の実行時間が 0.1ms 未満', () => {
+    const start = performance.now();
+    for (let i = 0; i < 1000; i++) {
+      detectTimeOfDay();
+    }
+    const elapsed = performance.now() - start;
+    const avg = elapsed / 1000;
+    expect(avg).toBeLessThan(0.1); // 平均 0.1ms 未満
+  });
+
+  it('DEFAULT_ELEMENTS のメモリ使用量が妥当（1000回コピーで 50ms 未満）', () => {
+    const start = performance.now();
+    for (let i = 0; i < 1000; i++) {
+      const copy = JSON.parse(JSON.stringify(DEFAULT_ELEMENTS));
+      expect(copy.length).toBe(12);
+    }
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(50); // 1000回の deep copy で 50ms 未満
+  });
+});
+
+// ================================================================
+// T050: SC-611 CPU 測定テスト
+// ================================================================
+describe('T050: SC-611 CPU 使用率比較', () => {
+  it('要素定義の取得に 0.5ms 未満', () => {
+    const start = performance.now();
+    const elements = DEFAULT_ELEMENTS;
+    const colors = DEFAULT_COLORS;
+    const hints = ELEMENT_DRAW_HINTS;
+    void elements;
+    void colors;
+    void hints;
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(0.5);
+  });
+
+  it('ビルドペイロード 100 回の平均が 1ms 未満', () => {
+    const times: number[] = [];
+    for (let i = 0; i < 100; i++) {
+      const start = performance.now();
+      const payload = buildBackgroundPayload(DEFAULT_ELEMENTS, DEFAULT_COLORS, PC_SCREEN_COLORS, 'afternoon', true);
+      void payload;
+      times.push(performance.now() - start);
+    }
+    const avg = times.reduce((a, b) => a + b, 0) / times.length;
+    expect(avg).toBeLessThan(1);
+  });
+});

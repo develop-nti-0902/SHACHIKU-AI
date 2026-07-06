@@ -54,6 +54,8 @@ export class Animator {
   private _previousAnimationState: AnimationState | null = null;
   private _autoReturnTimer: ReturnType<typeof setTimeout> | null = null;
   private _stateChangeCallbacks: Array<(state: AnimationState, previous: AnimationState | null) => void> = [];
+  // T041: ゾーン移動トリガー用コールバック
+  private _zoneMoveCallbacks: Array<(state: AnimationState, previous: AnimationState | null) => void> = [];
 
   constructor(initialState: AnimationState = 'idle') {
     this._currentState = initialState;
@@ -129,11 +131,19 @@ export class Animator {
   }
 
   /**
+   * T041: ゾーン移動用コールバックを登録
+   */
+  onZoneMove(callback: (state: AnimationState, previous: AnimationState | null) => void): void {
+    this._zoneMoveCallbacks.push(callback);
+  }
+
+  /**
    * クリーンアップ
    */
   dispose(): void {
     this._clearAutoReturnTimer();
     this._stateChangeCallbacks = [];
+    this._zoneMoveCallbacks = [];
   }
 
   // ================================================================
@@ -150,6 +160,15 @@ export class Animator {
         cb(newState, previous);
       } catch (err) {
         console.error(`[Animator] State change callback error: ${String(err)}`);
+      }
+    }
+
+    // T041: ゾーン移動コールバック
+    for (const cb of this._zoneMoveCallbacks) {
+      try {
+        cb(newState, previous);
+      } catch (err) {
+        console.error(`[Animator] Zone move callback error: ${String(err)}`);
       }
     }
   }

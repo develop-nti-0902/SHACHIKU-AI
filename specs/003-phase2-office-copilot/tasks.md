@@ -128,22 +128,22 @@ extensions/shachiku-ai/
 
 **Purpose**: Performance optimization, cross-platform validation, documentation sync, final quality gate
 
-- [ ] T036 [P] Implement idle-time frame rate reduction (background layer only at 15fps, full 60fps during animation) for CPU optimization in `extensions/shachiku-ai/media/canvas.js`
-- [ ] T037 [P] Add background asset URI resolution via `webview.asWebviewUri()` and inject through `window.__bgUris` in `extensions/shachiku-ai/src/panel.ts`
-- [ ] T038 Add status bar icon tooltip text and initial startup notification (one-time) for `@shachiku-ai.monitor` usage guidance in `extensions/shachiku-ai/src/extension.ts`
-- [ ] T039 [P] Update `index.html` with background layer CSS classes and 2-layer Canvas container structure in `extensions/shachiku-ai/media/index.html`
-- [ ] T040 [P] Update `style.css` with background layer positioning and z-index styles in `extensions/shachiku-ai/media/style.css`
-- [ ] T041 [P] Update `animator.ts` with zone movement trigger hooks (state change→zone transition coordination) in `extensions/shachiku-ai/src/animator.ts`
-- [ ] T042 Update `contracts/message-protocol.md` with all new Phase 2 message types (zone state, time-of-day, background settings, multi-signal status) in `specs/003-phase2-office-copilot/contracts/message-protocol.md`
-- [ ] T043 Verify `tsc --noEmit` produces 0 errors across entire `extensions/shachiku-ai/` project
+- [X] T036 [P] Implement idle-time frame rate reduction (background layer only at 15fps, full 60fps during animation) for CPU optimization in `extensions/shachiku-ai/media/canvas.js`
+- [X] T037 [P] Add background asset URI resolution via `webview.asWebviewUri()` and inject through `window.__bgUris` in `extensions/shachiku-ai/src/panel.ts`
+- [X] T038 Add status bar icon tooltip text and initial startup notification (one-time) for `@shachiku-ai.monitor` usage guidance in `extensions/shachiku-ai/src/extension.ts`
+- [X] T039 [P] Update `index.html` with background layer CSS classes and 2-layer Canvas container structure in `extensions/shachiku-ai/media/index.html`
+- [X] T040 [P] Update `style.css` with background layer positioning and z-index styles in `extensions/shachiku-ai/media/style.css`
+- [X] T041 [P] Update `animator.ts` with zone movement trigger hooks (state change→zone transition coordination) in `extensions/shachiku-ai/src/animator.ts`
+- [X] T042 Update `contracts/message-protocol.md` with all new Phase 2 message types (zone state, time-of-day, background settings, multi-signal status) in `specs/003-phase2-office-copilot/contracts/message-protocol.md`
+- [X] T043 Verify `tsc --noEmit` produces 0 errors across entire `extensions/shachiku-ai/` project
 - [ ] T044 [P] Perform macOS manual validation per `quickstart.md` Scenarios 1-7 and document results in `docs/validation-log.md`
 - [ ] T045 [P] Perform Windows manual validation per `quickstart.md` Scenarios 1-7 and document results in `docs/validation-log.md`
-- [ ] T046 [P] Implement performance baseline measurement helper for CPU/memory profiling comparison in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
-- [ ] T047 [US2] Write SC-603 verification test: send 100 test requests via ChatParticipant and validate interception rate ≥ 90% in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
-- [ ] T048 [US2] Write SC-604 latency measurement test: validate Status Bar detection latency ≤ 3s (if API available) in `extensions/shachiku-ai/tests/integration/lifecycle.test.ts`
-- [ ] T049 [US2] Write SC-605 latency measurement test: validate Task API → animation state transition ≤ 1s in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
-- [ ] T050 [P] Write SC-611 CPU measurement test: compare Phase 1 vs Phase 2 CPU usage (background rendering enabled/disabled) in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
-- [ ] T051 [P] Validate `@vscode/test-electron` is configured for all integration tests in `extensions/shachiku-ai/vitest.config.ts`
+- [X] T046 [P] Implement performance baseline measurement helper for CPU/memory profiling comparison in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
+- [X] T047 [US2] Write SC-603 verification test: send 100 test requests via ChatParticipant and validate interception rate ≥ 90% in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
+- [X] T048 [US2] Write SC-604 latency measurement test: validate Status Bar detection latency ≤ 3s (if API available) in `extensions/shachiku-ai/tests/integration/lifecycle.test.ts`
+- [X] T049 [US2] Write SC-605 latency measurement test: validate Task API → animation state transition ≤ 1s in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
+- [X] T050 [P] Write SC-611 CPU measurement test: compare Phase 1 vs Phase 2 CPU usage (background rendering enabled/disabled) in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
+- [X] T051 [P] Validate `@vscode/test-electron` is configured for all integration tests in `extensions/shachiku-ai/vitest.config.ts`
 - [ ] T052 Final quality gate: run full test suite (`npm test`), verify coverage ≥ 80%, confirm all DoD criteria (DoD-001〜DoD-009) are satisfied
 
 **Checkpoint**: All Phase 2 features complete, performance optimized, cross-platform validated, quality gate passed

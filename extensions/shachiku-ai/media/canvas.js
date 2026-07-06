@@ -95,6 +95,15 @@
   var charIsMoving = false;
 
   // ============================================================
+  // アイドル時フレームレート低減 (T036)
+  // ============================================================
+  var IDLE_REDUCE_DELAY = 3000;  // idle 継続 3秒後から fps 低下
+  var IDLE_FRAME_INTERVAL = 66;  // ~15fps (1000/15 ≈ 66ms)
+  var idleStartTime = 0;         // idle 開始タイムスタンプ
+  var isLowFpsMode = false;      // 低 fps モードフラグ
+  var lowFpsTimerId = null;      // 低 fps モードのタイマーID
+
+  // ============================================================
   // デバッグログ
   // ============================================================
   var debugLogging = false;
@@ -358,6 +367,18 @@
     var delta = timestamp - lastTimestamp;
     lastTimestamp = timestamp;
 
+    // T036: アイドル状態が一定時間続いたら低 fps に移行
+    if (currentAnim === 'idle' && !charIsMoving && idleStartTime > 0) {
+      var idleDuration = timestamp - idleStartTime;
+      if (idleDuration > IDLE_REDUCE_DELAY && !isLowFpsMode) {
+        enterLowFpsMode();
+        return;
+      }
+    } else if (isLowFpsMode) {
+      // 何らかの理由で低 fps モード中にアクティブになった場合
+      exitLowFpsMode();
+    }
+
     // PC画面パルス更新
     pcGlowPhase += delta * 0.005;
 
@@ -400,6 +421,54 @@
       cancelAnimationFrame(animationId);
       animationId = null;
     }
+    exitLowFpsMode();
+  }
+
+  // ============================================================
+  // アイドル時 fps 低減 (T036)
+  // ============================================================
+  function enterLowFpsMode() {
+    if (isLowFpsMode) return;
+    isLowFpsMode = true;
+    if (animationId) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+    log('info', 'Entering low-FPS mode (~15fps)');
+    lowFpsTick();
+  }
+
+  function lowFpsTick() {
+    if (!isLowFpsMode) return;
+
+    // 背景のみ再描画（ダーティフラグ時）
+    drawBackground();
+    // idle 状態でフレームを進めない（frameIndex を 0 に固定）
+    frameIndex = 0;
+    drawCurrentFrame();
+
+    // アイドル継続チェック — 非 idle になったら通常モードに戻る
+    if (currentAnim !== 'idle' || charIsMoving) {
+      exitLowFpsMode();
+      return;
+    }
+
+    lowFpsTimerId = setTimeout(lowFpsTick, IDLE_FRAME_INTERVAL);
+  }
+
+  function exitLowFpsMode() {
+    if (lowFpsTimerId) {
+      clearTimeout(lowFpsTimerId);
+      lowFpsTimerId = null;
+    }
+    if (isLowFpsMode) {
+      isLowFpsMode = false;
+      log('info', 'Exiting low-FPS mode');
+      // 通常の rAF ループを再開
+      lastTimestamp = 0;
+      lastFrameTime = 0;
+      animationId = requestAnimationFrame(animationLoop);
+    }
   }
 
   // ============================================================
@@ -423,6 +492,14 @@
     lastFrameTime = 0;
 
     log('info', 'Animation: ' + prevState + ' → ' + state);
+
+    // T036: 状態変更時に低 fps モードを解除し、アイドルタイマーをリセット
+    exitLowFpsMode();
+    if (state === 'idle') {
+      idleStartTime = performance.now();
+    } else {
+      idleStartTime = 0;
+    }
 
     // ゾーン移動（Phase 2）
     handleZoneMove(state, prevState);
@@ -464,6 +541,10 @@
   // ゾーン移動ハンドラ (Phase 2)
   // ============================================================
   function handleZoneMove(newState, oldState) {
+    // T036: 移動開始時に低 fps モードを解除
+    exitLowFpsMode();
+    idleStartTime = 0;
+
     // state → ゾーン座標のマッピング
     var stateZones = {
       idle:          { x: 100, y: 48 },  // デスク
