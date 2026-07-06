@@ -1,7 +1,7 @@
 # 社畜AI — 仕様書
 
-> **Version**: 0.1.0 (構想段階)
-> **Status**: 草案 / フィージビリティ検討前
+> **Version**: 0.2.0 (Phase 1 設計中)
+> **Status**: Phase 0 完了 / Phase 1 (MVP) 進行中
 
 ---
 
@@ -109,6 +109,10 @@
 > 代替として `lm.selectChatModels` + エディタイベント推論 + 自前 ChatParticipant のハイブリッド方式を採用。
 > 詳細は [TECHNICAL_SPEC.md](./TECHNICAL_SPEC.md) Section 5.1 および
 > [research.md](../specs/001-phase0-feasibility-study/research.md) 参照。
+>
+> **Phase 1 設計 (2026-07-06)**: ハイブリッド推論を `InferenceEngine` コンポーネントとして正式設計。
+> 編集バッファ 200 エントリ / 30 秒、信頼度閾値 0.6、debug/info/warn/error の 4 段階ログ。
+> 詳細は [spec.md](../specs/002-phase1-mvp/spec.md) および [plan.md](../specs/002-phase1-mvp/plan.md) 参照。
 
 初版では GitHub Copilot のセッション状態を主な入力とする（推論ベース）。将来的な拡張として以下を想定：
 
@@ -221,7 +225,7 @@
 | Phase | 内容 | 目安 | 状態 |
 |-------|------|------|------|
 | **Phase 0: 検証** | 技術フィージビリティ調査、Copilot の状態取得可否確認、プロトタイプ作成 | 1-2週間 | ✅ 完了 (2026-07-05) |
-| **Phase 1: MVP** | オフィス表示 + 単一社員 + 基本状態遷移（7状態） + マウスクリック反応 + 表示/非表示トグル | 3-4週間 | ⏳ 未着手 |
+| **Phase 1: MVP** | オフィス表示 + 単一社員 + 基本状態遷移（7状態 + クリック反応） + 推論エンジン + Spritesheet アニメーション + 表示/非表示トグル + 設定 5 項目 + 3 層テスト | 3-4週間 | 🔄 進行中 (2026-07-06) |
 | **Phase 2: 充実** | アニメーションバリエーション追加 + 吹き出しコメント + 社員名カスタマイズ | 2-3週間 | 📅 未計画 |
 | **Phase 3: 洗練** | オフィス内装テーマ追加 + 時間帯演出 + 設定オプション拡充 + ローカライズ基盤 | 2-3週間 | 📅 未計画 |
 | **Phase 4: 公開** | VS Code Marketplace 公開準備 + ドキュメント整備 | 1-2週間 | 📅 未計画 |
@@ -230,6 +234,13 @@
 1. Copilot `chatSession` は公開 API 非存在 → 確定的検知は不可。推論エンジンで代替
 2. WebView + Canvas + CSS Spritesheet + requestAnimationFrame 方式の技術的実現性を確認
 3. Go with limitations 判定 → Phase 1 移行推奨。ただし「確定的検知不可」の制約を前提とした設計が必要
+
+**Phase 1 設計の要点 (2026-07-06)**:
+1. `InferenceEngine` コンポーネント新設: 編集バッファ 200 件/30 秒 + 信頼度閾値 0.6 のハイブリッド推論
+2. Aseprite Spritesheet 移行決定: プログラム描画から 18 フレーム Spritesheet へ
+3. テスト基盤導入: vitest + @vscode/test-electron (3 層テスト / カバレッジ 70%)
+4. 設定 5 項目: panelVisible, characterName, animationSpeed, panelSize, debugLogging
+5. 詳細は [spec.md](../specs/002-phase1-mvp/spec.md) 参照
 
 ---
 
