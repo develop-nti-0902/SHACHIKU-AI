@@ -1,8 +1,8 @@
 # 社畜AI — 技術仕様書
 
-> **Version**: 0.1.1 (Phase 0 調査結果反映)
+> **Version**: 0.3.0 (Phase 1 MVP 完了)
 > **Related**: [SPECIFICATION.md](./SPECIFICATION.md)（コンセプト・機能仕様）
-> **Status**: Phase 0 調査完了 / Section 5 ・ 6 更新済
+> **Status**: Phase 0 調査完了 / Phase 1 MVP 実装完了
 
 ---
 

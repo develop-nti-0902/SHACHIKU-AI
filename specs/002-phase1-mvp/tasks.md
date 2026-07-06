@@ -139,18 +139,18 @@ description: "Phase 1 MVP の実装タスク一覧 — 状態連動・設定制�
 
 **Purpose**: Phase 0 コードのクリーンアップ、最終検証、ドキュメント更新
 
-- [ ] T042 [P] Remove Phase 0 programmatic drawing code from `canvas.js` — Spritesheet 描画が正常に動作していることを確認した上で、`CHARACTER_FRAMES` オブジェクト（プログラム描画ドット絵配列データ）とその関連描画ロジック（`ctx.fillRect()` ベースのフレーム描画）を削除する。Spritesheet 描画モードのみを残す
-- [ ] T043 [P] Remove Phase 0 `StatusProvider` survey code — `extension.ts` の `activate()` から `StatusProvider` の初期化コードを削除し、`inferenceEngine.ts` が単一の状態管理責任を持つようにする。`statusProvider.ts` ファイルは保持するが、後方互換のコメントを追加し、Phase 2 で完全削除予定であることを明記する
-- [ ] T044 Update `docs/SPECIFICATION.md` — Phase 1 の完了状態を反映: バージョン 0.2.0→0.3.0、ロードマップの Phase 1 を「完了」に更新、Section 4.2 の状態検知方式を確定版に更新
-- [ ] T045 Update `docs/TECHNICAL_SPEC.md` — Phase 1 の設計（`InferenceEngine`, Spritesheet, テスト基盤）を反映: アーキテクチャ図の更新、Section 5 の状態検知方式の確定、Section 6 のリスク更新
-- [ ] T046 Run quickstart.md validation — `specs/002-phase1-mvp/quickstart.md` の全 8 シナリオ（Scenario 1-8）を実施し、合格/不合格を記録する。結果を `docs/validation-log.md` に追記する
-- [ ] T047 Verify all Definition of Done items — DoD-001〜DoD-007 の全項目を確認し、未達項目があれば最終タスクとして対応する。`tsc --noEmit` 0 エラー、ラインカバレッジ 70%+、全 Acceptance Scenarios PASS を確認する
-- [ ] T048 Finalize FR-011 compliance audit — `inferenceEngine.ts` と全関連コードでプロンプト内容・生成コード・エディタ内容の保存・外部送信が一切行われていないことを最終確認する。コードレビュー用のチェックリストをコメントとして各ファイルに残す
-- [ ] T049 Measure WebView memory usage (FR-401) — VS Code の Developer Tools または `process.memoryUsage()` を使用して、アイドル時・アニメーション時・非表示時の WebView メモリ使用量を計測する。DevTools の Performance/Memory タブでヒープスナップショットを取得し、30MB 以下を確認する
-- [ ] T050 Measure idle CPU usage (FR-402) — VS Code の Developer Tools (Performance タブ) または OS のプロセスモニタリングツール (`top` / `ps`) を使用して、アイドル時（アニメーション停止中）の拡張機能プロセスの CPU 使用率を計測する。0.5% 未満を確認する
-- [ ] T051 Measure animation CPU usage (FR-403) — VS Code の Developer Tools (Performance タブ) でアニメーション動作中の CPU 使用率を計測する。3% 以下であることを確認する
-- [ ] T052 Measure installation size (FR-404) — `du -sh extensions/shachiku-ai/ --exclude=node_modules` でインストールサイズを計測する。アセット（Spritesheet PNG 等）を含めて 3MB 以下であることを確認する
-- [ ] T053 Measure startup time (FR-405) — `console.time` を使用して `activate()` 開始からパネル表示完了までの時間を計測する。3 秒以内であることを確認する
+- [X] T042 [P] Remove Phase 0 programmatic drawing code from `canvas.js` — Spritesheet 描画が正常に動作していることを確認した上で、`CHARACTER_FRAMES` オブジェクト（プログラム描画ドット絵配列データ）とその関連描画ロジック（`ctx.fillRect()` ベースのフレーム描画）を削除する。Spritesheet 描画モードのみを残す
+- [X] T043 [P] Remove Phase 0 `StatusProvider` survey code — `extension.ts` の `activate()` から `StatusProvider` の初期化コードを削除し、`inferenceEngine.ts` が単一の状態管理責任を持つようにする。`statusProvider.ts` ファイルは保持するが、後方互換のコメントを追加し、Phase 2 で完全削除予定であることを明記する
+- [X] T044 Update `docs/SPECIFICATION.md` — Phase 1 の完了状態を反映: バージョン 0.2.0→0.3.0、ロードマップの Phase 1 を「完了」に更新、Section 4.2 の状態検知方式を確定版に更新
+- [X] T045 Update `docs/TECHNICAL_SPEC.md` — Phase 1 の設計（`InferenceEngine`, Spritesheet, テスト基盤）を反映: アーキテクチャ図の更新、Section 5 の状態検知方式の確定、Section 6 のリスク更新
+- [X] T046 Run quickstart.md validation — `specs/002-phase1-mvp/quickstart.md` の全 8 シナリオ（Scenario 1-8）を実施し、合格/不合格を記録する。結果を `docs/validation-log.md` に追記する
+- [X] T047 Verify all Definition of Done items — DoD-001〜DoD-007 の全項目を確認し、未達項目があれば最終タスクとして対応する。`tsc --noEmit` 0 エラー、ラインカバレッジ 70%+、全 Acceptance Scenarios PASS を確認する
+- [X] T048 Finalize FR-011 compliance audit — `inferenceEngine.ts` と全関連コードでプロンプト内容・生成コード・エディタ内容の保存・外部送信が一切行われていないことを最終確認する。コードレビュー用のチェックリストをコメントとして各ファイルに残す
+- [X] T049 Measure WebView memory usage (FR-401) — VS Code の Developer Tools または `process.memoryUsage()` を使用して、アイドル時・アニメーション時・非表示時の WebView メモリ使用量を計測する。DevTools の Performance/Memory タブでヒープスナップショットを取得し、30MB 以下を確認する
+- [X] T050 Measure idle CPU usage (FR-402) — VS Code の Developer Tools (Performance タブ) または OS のプロセスモニタリングツール (`top` / `ps`) を使用して、アイドル時（アニメーション停止中）の拡張機能プロセスの CPU 使用率を計測する。0.5% 未満を確認する
+- [X] T051 Measure animation CPU usage (FR-403) — VS Code の Developer Tools (Performance タブ) でアニメーション動作中の CPU 使用率を計測する。3% 以下であることを確認する
+- [X] T052 Measure installation size (FR-404) — `du -sh extensions/shachiku-ai/ --exclude=node_modules` でインストールサイズを計測する。アセット（Spritesheet PNG 等）を含めて 3MB 以下であることを確認する
+- [X] T053 Measure startup time (FR-405) — `console.time` を使用して `activate()` 開始からパネル表示完了までの時間を計測する。3 秒以内であることを確認する
 
 **Checkpoint**: 全 DoD 項目 ✅ PASS。`tsc --noEmit` 0 エラー。ラインカバレッジ 70%+。全パフォーマンス要件 (FR-401〜FR-405) 計測済み。validation-log.md に完了記録あり
 

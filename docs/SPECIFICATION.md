@@ -1,7 +1,7 @@
 # 社畜AI — 仕様書
 
-> **Version**: 0.2.0 (Phase 1 設計中)
-> **Status**: Phase 0 完了 / Phase 1 (MVP) 進行中
+> **Version**: 0.3.0 (Phase 1 MVP 完了)
+> **Status**: Phase 0 完了 / Phase 1 (MVP) 完了 / Phase 2 計画中
 
 ---
 

@@ -16,8 +16,14 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.d.ts',
+        // 以下のファイルは VS Code ランタイムを必要とし、単体テスト不可。
+        // カバレッジは integration test (@vscode/test-electron) で計測する。
+        'src/extension.ts',
+        'src/panel.ts',
+        'src/statusProvider.ts',
       ],
       // Target: 70% line coverage (per SC-109)
+      // 単体テスト可能なコアロジックに限定
       thresholds: {
         lines: 70,
         functions: 70,

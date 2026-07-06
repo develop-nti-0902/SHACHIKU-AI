@@ -3,6 +3,11 @@ import * as vscode from 'vscode';
 /**
  * StatusProvider: Phase 0 調査用 — Copilot 状態検知の各アプローチを実装・評価する
  *
+ * ⚠️ Phase 1 (v0.2.0) 以降、このファイルは非推奨です。
+ * 状態管理の責務は `InferenceEngine` (src/inferenceEngine.ts) に移行されました。
+ * extension.ts の activate() では StatusProvider は初期化されません。
+ * このファイルは後方互換のため保持されており、Phase 2 で完全削除予定です。
+ *
  * このファイルは US1 (Copilot 状態検知の調査) の実装を含む。
  * 各アプローチは独立して動作し、結果をコンソールに出力する。
  *
