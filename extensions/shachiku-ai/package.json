@@ -45,7 +45,30 @@
         "shachiku-ai.characterName": {
           "type": "string",
           "default": "社員",
-          "description": "キャラクター名"
+          "description": "キャラクター名（初回起動時に自動生成されます）"
+        },
+        "shachiku-ai.animationSpeed": {
+          "type": "number",
+          "default": 1.0,
+          "minimum": 0.5,
+          "maximum": 2.0,
+          "description": "アニメーション速度倍率 (0.5〜2.0)"
+        },
+        "shachiku-ai.panelSize": {
+          "type": "string",
+          "default": "small",
+          "enum": ["small", "medium", "large"],
+          "enumDescriptions": [
+            "小 (240×160)",
+            "中 (320×213)",
+            "大 (480×320)"
+          ],
+          "description": "パネルサイズ"
+        },
+        "shachiku-ai.debugLogging": {
+          "type": "boolean",
+          "default": false,
+          "description": "推論エンジンのデバッグログ出力"
         }
       }
     },

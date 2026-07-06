@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { PanelManager } from './panel';
-import { StatusProvider } from './statusProvider';
+import { InferenceEngine } from './inferenceEngine';
+import { generateName } from './nameGenerator';
 
 let panelManager: PanelManager | undefined;
-let statusProvider: StatusProvider | undefined;
+let inferenceEngine: InferenceEngine | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
   console.log('[社畜AI] Activating extension...');
@@ -14,8 +15,27 @@ export function activate(context: vscode.ExtensionContext): void {
     console.log('[社畜AI] Reduced motion mode enabled (accessibility)');
   }
 
+  // Initialize name on first run (FR-303)
+  initializeCharacterName(context);
+
+  // Initialize the inference engine
+  inferenceEngine = new InferenceEngine();
+  inferenceEngine.initialize().catch(err => {
+    console.error('[社畜AI] InferenceEngine initialization error:', err);
+  });
+
   // Initialize the WebView panel manager
   panelManager = new PanelManager(context, reducedMotion);
+
+  // Connect InferenceEngine → PanelManager
+  inferenceEngine.onStateChange((state) => {
+    const animState = mapCopilotStatusToAnimation(state.estimatedStatus);
+    panelManager?.postMessage('setAnimationState', { state: animState });
+
+    // 状態テキストの更新 (FR-108)
+    const statusText = getStatusText(state.estimatedStatus, state.confidence);
+    panelManager?.postMessage('setStateText', { text: statusText, confidence: state.confidence });
+  });
 
   // Register commands
   const showPanelCommand = vscode.commands.registerCommand('shachiku-ai.showPanel', () => {
@@ -38,12 +58,6 @@ export function activate(context: vscode.ExtensionContext): void {
     panelManager.show();
   }
 
-  // Initialize status provider (Copilot state detection research)
-  statusProvider = new StatusProvider();
-  statusProvider.initialize().catch(err => {
-    console.error('[社畜AI] StatusProvider initialization error:', err);
-  });
-
   context.subscriptions.push({ dispose: () => deactivate() });
 
   console.log('[社畜AI] Extension activated successfully');
@@ -52,10 +66,10 @@ export function activate(context: vscode.ExtensionContext): void {
 export function deactivate(): void {
   console.log('[社畜AI] Deactivating extension...');
 
-  // Dispose status provider
-  if (statusProvider) {
-    statusProvider.dispose();
-    statusProvider = undefined;
+  // Dispose inference engine
+  if (inferenceEngine) {
+    inferenceEngine.dispose();
+    inferenceEngine = undefined;
   }
 
   // Dispose panel manager
@@ -82,4 +96,64 @@ function checkReducedMotion(): boolean {
     // API not available, ignore
   }
   return false;
+}
+
+/**
+ * Initialize character name on first run (FR-303)
+ * Only sets the name if it has never been initialized before
+ */
+function initializeCharacterName(context: vscode.ExtensionContext): void {
+  const nameInitialized = context.globalState.get<boolean>('nameInitialized', false);
+  if (nameInitialized) {
+    return; // Already initialized, don't overwrite user's custom name
+  }
+
+  const config = vscode.workspace.getConfiguration('shachiku-ai');
+  const inspect = config.inspect<string>('characterName');
+
+  // Only set default if no user value exists
+  if (!inspect?.globalValue && !inspect?.workspaceValue && !inspect?.workspaceFolderValue) {
+    const name = generateName();
+    config.update('characterName', name, vscode.ConfigurationTarget.Global)
+      .then(() => {
+        console.log('[社畜AI] Default character name set:', name);
+        context.globalState.update('nameInitialized', true);
+      });
+  } else {
+    // Even if user hasn't manually set, mark as initialized
+    context.globalState.update('nameInitialized', true);
+  }
+}
+
+/**
+ * Map InferenceEngine's CopilotStatus to AnimationState
+ */
+function mapCopilotStatusToAnimation(status: string): string {
+  switch (status) {
+    case 'working':  return 'working';
+    case 'complete': return 'celebrating';
+    case 'error':    return 'error';
+    case 'idle':
+    default:         return 'idle';
+  }
+}
+
+/**
+ * Get human-readable status text for the current CopilotStatus (FR-108)
+ */
+function getStatusText(status: string, confidence: number): string {
+  const baseText = (() => {
+    switch (status) {
+      case 'idle':     return '待機中';
+      case 'working':  return 'コーディング中…';
+      case 'complete': return 'タスク完了！';
+      case 'error':    return 'エラー対応中…';
+      default:         return '待機中';
+    }
+  })();
+
+  // Append confidence if debug logging enabled
+  // (confidence display is handled in the WebView when debugLogging is on)
+  void confidence;
+  return baseText;
 }

@@ -1,15 +1,42 @@
 import * as vscode from 'vscode';
 
+/**
+ * PanelManager — WebView パネルのライフサイクル管理
+ *
+ * Phase 1 の拡張:
+ * - 4 つの新規メッセージ送信メソッド（setAnimationSpeed, setPanelSize, setDebugLogging, setReducedMotion）
+ * - onDidChangeConfiguration を購読し、設定変更を WebView に反映
+ * - パネルサイズ変更時に canvas サイズを更新
+ * - レート制限（FR-305: 1 秒間に 10 回以上のトグル防止）
+ * - ready メッセージ受信時に全設定値を一度に送信する syncAllSettings()
+ */
 export class PanelManager implements vscode.Disposable {
   private _panel: vscode.WebviewPanel | undefined;
   private _disposables: vscode.Disposable[] = [];
   private _context: vscode.ExtensionContext;
   private _reducedMotion: boolean;
 
+  // レート制限（FR-305: 1 秒間に 10 回以上のトグル防止）
+  private _toggleTimestamps: number[] = [];
+  private static readonly MAX_TOGGLES_PER_SECOND = 10;
+  private static readonly TOGGLE_WINDOW_MS = 1000;
+
   constructor(context: vscode.ExtensionContext, reducedMotion: boolean = false) {
     this._context = context;
     this._reducedMotion = reducedMotion;
+
+    // 設定変更の監視
+    const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('shachiku-ai')) {
+        this._onConfigurationChanged(e);
+      }
+    });
+    this._disposables.push(configDisposable);
   }
+
+  // ================================================================
+  // 表示制御
+  // ================================================================
 
   show(): void {
     if (this._panel) {
@@ -55,20 +82,12 @@ export class PanelManager implements vscode.Disposable {
       }
     }, null, this._disposables);
 
-    // Inform WebView about reduced motion preference
-    if (this._reducedMotion) {
-      this._panel.onDidChangeViewState(() => {
-        // Will handle reduced motion in the WebView
-      }, null, this._disposables);
-    }
-
     // Listen for messages from the WebView
     this._panel.webview.onDidReceiveMessage((message) => {
-      console.log('[社畜AI] Message from WebView:', message);
+      console.log('[社畜AI] Message from WebView:', message.command);
       if (message.command === 'ready') {
         console.log('[社畜AI] WebView ready');
-        this._sendMessage('setCharacterName', { name: this._getCharacterName() });
-        this._sendMessage('setAnimationState', { state: 'commuting_in' });
+        this._syncAllSettings();
       } else if (message.command === 'characterClicked') {
         this._sendMessage('setAnimationState', { state: 'react_click' });
       }
@@ -83,12 +102,30 @@ export class PanelManager implements vscode.Disposable {
   }
 
   toggle(): void {
+    // レート制限チェック
+    const now = Date.now();
+    this._toggleTimestamps.push(now);
+
+    // 1 秒以上前のタイムスタンプを削除
+    this._toggleTimestamps = this._toggleTimestamps.filter(
+      ts => now - ts < PanelManager.TOGGLE_WINDOW_MS
+    );
+
+    if (this._toggleTimestamps.length > PanelManager.MAX_TOGGLES_PER_SECOND) {
+      console.warn('[社畜AI] Rate limit exceeded: too many toggle calls in 1 second. Blocking.');
+      return;
+    }
+
     if (this._panel) {
       this.hide();
     } else {
       this.show();
     }
   }
+
+  // ================================================================
+  // メッセージ送信メソッド
+  // ================================================================
 
   postMessage(command: string, data?: unknown): void {
     this._sendMessage(command, data);
@@ -100,9 +137,92 @@ export class PanelManager implements vscode.Disposable {
     }
   }
 
-  private _getCharacterName(): string {
-    return vscode.workspace.getConfiguration('shachiku-ai').get<string>('characterName', '社員');
+  /**
+   * 全設定値を一度に WebView に送信する
+   * ready メッセージ受信時に呼び出される
+   */
+  private _syncAllSettings(): void {
+    const config = vscode.workspace.getConfiguration('shachiku-ai');
+
+    // キャラクター名
+    const name = config.get<string>('characterName', '社員');
+    this._sendMessage('setCharacterName', { name });
+
+    // アニメーション速度
+    const speed = config.get<number>('animationSpeed', 1.0);
+    this._sendMessage('setAnimationSpeed', { speed });
+
+    // パネルサイズ
+    const size = config.get<string>('panelSize', 'small') as 'small' | 'medium' | 'large';
+    const dimensions = this._getPanelDimensions(size);
+    this._sendMessage('setPanelSize', { size, dimensions });
+
+    // デバッグログ
+    const debugLogging = config.get<boolean>('debugLogging', false);
+    this._sendMessage('setDebugLogging', { enabled: debugLogging });
+
+    // Reduced motion
+    this._sendMessage('setReducedMotion', { enabled: this._reducedMotion });
+
+    // 初期アニメーション状態
+    this._sendMessage('setAnimationState', { state: 'commuting_in' });
+
+    // 状態テキスト
+    this._sendMessage('setStateText', { text: '出勤しました' });
   }
+
+  private _getPanelDimensions(size: string): { width: number; height: number } {
+    switch (size) {
+      case 'medium': return { width: 320, height: 213 };
+      case 'large':  return { width: 480, height: 320 };
+      default:       return { width: 240, height: 160 };
+    }
+  }
+
+  // ================================================================
+  // 設定変更ハンドラ
+  // ================================================================
+
+  private _onConfigurationChanged(e: vscode.ConfigurationChangeEvent): void {
+    if (!this._panel) return;
+
+    const config = vscode.workspace.getConfiguration('shachiku-ai');
+
+    if (e.affectsConfiguration('shachiku-ai.animationSpeed')) {
+      const speed = config.get<number>('animationSpeed', 1.0);
+      this._sendMessage('setAnimationSpeed', { speed });
+      console.log('[社畜AI] Config changed: animationSpeed =', speed);
+    }
+
+    if (e.affectsConfiguration('shachiku-ai.panelSize')) {
+      const size = config.get<string>('panelSize', 'small') as 'small' | 'medium' | 'large';
+      const dimensions = this._getPanelDimensions(size);
+      this._sendMessage('setPanelSize', { size, dimensions });
+      console.log('[社畜AI] Config changed: panelSize =', size);
+    }
+
+    if (e.affectsConfiguration('shachiku-ai.characterName')) {
+      const name = config.get<string>('characterName', '社員');
+      this._sendMessage('setCharacterName', { name });
+      console.log('[社畜AI] Config changed: characterName =', name);
+    }
+
+    if (e.affectsConfiguration('shachiku-ai.debugLogging')) {
+      const enabled = config.get<boolean>('debugLogging', false);
+      this._sendMessage('setDebugLogging', { enabled });
+      console.log('[社畜AI] Config changed: debugLogging =', enabled);
+    }
+
+    if (e.affectsConfiguration('shachiku-ai.panelVisible')) {
+      const visible = config.get<boolean>('panelVisible', true);
+      console.log('[社畜AI] Config changed: panelVisible =', visible);
+      // panelVisible は次回起動時に反映（現在のパネル状態は即時変更しない）
+    }
+  }
+
+  // ================================================================
+  // HTML コンテンツ生成
+  // ================================================================
 
   private _getHtmlContent(): string {
     const webview = this._panel?.webview;
@@ -123,19 +243,23 @@ export class PanelManager implements vscode.Disposable {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src ${webview.cspSource} 'unsafe-inline'; img-src data: ${webview.cspSource};">
+        content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src ${webview.cspSource} 'unsafe-inline'; img-src ${webview.cspSource} data:;">
   <link rel="stylesheet" href="${styleUri}">
   <title>社畜AI オフィス</title>
 </head>
 <body>
-  <div id="app">
-    <canvas id="character-canvas" width="240" height="130"></canvas>
+  <div id="app" class="size-small">
+    <canvas id="character-canvas" width="240" height="160"></canvas>
     <div id="state-text">起動中…</div>
   </div>
   <script src="${canvasUri}"></script>
 </body>
 </html>`;
   }
+
+  // ================================================================
+  // クリーンアップ
+  // ================================================================
 
   dispose(): void {
     this.hide();

@@ -4,20 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: vscode-webview-resource: https:;">
   <link rel="stylesheet" href="style.css">
   <title>社畜AI オフィス</title>
 </head>
 <body>
-  <div id="app">
-    <canvas id="character-canvas" width="240" height="130"></canvas>
+  <div id="app" class="size-small">
+    <canvas id="character-canvas" width="240" height="160"></canvas>
     <div id="state-text">起動中…</div>
   </div>
 
   <script>
     (function () {
       const vscode = acquireVsCodeApi();
-      const canvas = document.getElementById('character-canvas');
       const stateText = document.getElementById('state-text');
 
       // Send ready message once DOM is loaded
@@ -27,63 +26,66 @@
 
       // Listen for messages from the extension
       window.addEventListener('message', function (event) {
-        const message = event.data;
-        const command = message.command;
+        var message = event.data;
+        var command = message.command;
+        var data = message.data;
 
         switch (command) {
           case 'setAnimationState':
-            if (message.data && message.data.state) {
-              if (typeof setAnimation === 'function') {
-                setAnimation(message.data.state);
-              }
+            if (data && data.state && typeof window.setAnimation === 'function') {
+              window.setAnimation(data.state, data.immediate !== false);
             }
             break;
 
           case 'setCharacterName':
-            if (message.data && message.data.name) {
-              // Character name is stored for display
-              console.log('[社畜AI WebView] Character name:', message.data.name);
+            if (data && data.name) {
+              console.log('[社畜AI WebView] Character name:', data.name);
+              window.__characterName = data.name;
             }
             break;
 
           case 'setStateText':
-            if (message.data && message.data.text) {
-              stateText.textContent = message.data.text;
+            if (data && data.text !== undefined) {
+              stateText.textContent = data.text;
             }
             break;
 
           case 'setVisibility':
-            if (message.data && message.data.visible !== undefined) {
+            if (data && data.visible !== undefined) {
               document.getElementById('app').style.display =
-                message.data.visible ? 'block' : 'none';
+                data.visible ? 'flex' : 'none';
             }
             break;
 
+          case 'setAnimationSpeed':
+          case 'setPanelSize':
+          case 'setDebugLogging':
+          case 'setReducedMotion':
+            // These are handled by canvas.js
+            break;
+
           default:
-            console.log('[社畜AI WebView] Unknown command:', command);
+            console.log('[社畜AI WebView] Unknown command from extension:', command);
         }
       });
 
       // Canvas click handler
-      canvas.addEventListener('click', function (e) {
-        const rect = canvas.getBoundingClientRect();
-        vscode.postMessage({
-          command: 'characterClicked',
-          data: {
-            button: 'left',
-            position: {
-              x: e.clientX - rect.left,
-              y: e.clientY - rect.top
+      var canvas = document.getElementById('character-canvas');
+      if (canvas) {
+        canvas.addEventListener('click', function (e) {
+          var rect = canvas.getBoundingClientRect();
+          vscode.postMessage({
+            command: 'characterClicked',
+            data: {
+              button: 'left',
+              position: {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+              }
             }
-          }
+          });
         });
-      });
-
-      // Expose setAnimation for canvas.js
-      window.setAnimation = function (state) {
-        // Will be implemented by canvas.js
-        console.log('[社畜AI WebView] Animation state:', state);
-      };
+      }
     })();
   </script>
   <script src="canvas.js"></script>

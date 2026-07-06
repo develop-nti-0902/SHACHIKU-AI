@@ -37,19 +37,19 @@ description: "Phase 1 MVP の実装タスク一覧 — 状態連動・設定制�
 
 **⚠️ CRITICAL**: 全ての User Story はこの Phase に依存する
 
-- [ ] T006 [P] Create `extensions/shachiku-ai/src/inferenceEngine.ts` — `InferenceEngine` クラスのスケルトンを作成。公開インターフェース（`initialize()`, `estimate()`, `onStateChange()`, `reset()`, `dispose()`）と内部状態（`estimatedStatus`, `confidence`, `lastActivityTime`, `lastTransitionTime`）を定義する。data-model.md の `InferenceState` エンティティに準拠
-- [ ] T007 [P] Create `extensions/shachiku-ai/src/animator.ts` — アニメーション状態管理クラス `Animator` を作成。9 状態の遷移ロジック（data-model.md の状態遷移図に準拠）、単発アニメーションの自動復帰タイマー（`commuting_in`/`error`/`celebrating`/`commuting_out` → `idle`, `react_click` → `previousAnimationState`）、割り込み管理（任意の状態から `react_click` を受け付け、終了後復帰）を実装する
-- [ ] T008 [P] Create Spritesheet asset — Aseprite で `extensions/shachiku-ai/media/sprites/shachiku-employee-spritesheet.png` を作成（48×64px × 18 フレーム = 864×64px）。research.md の Spritesheet レイアウト仕様に従い、Phase 0 のプログラム描画パターンを参照して 9 状態各 2 フレームを配置する。Indexed Color PNG 形式
-- [ ] T009 Update `extensions/shachiku-ai/media/canvas.js` — Phase 0 のプログラム描画に加え、Spritesheet 読み込み・描画モードを追加する。`Image` オブジェクトで Spritesheet をロードし、`ctx.drawImage()` で該当フレームを切り出して描画する。`setAnimationSpeed` メッセージを受信した際にアニメーション速度を変更する。`setPanelSize` で Canvas サイズを変更する。`setReducedMotion` でアニメーションを無効化する
-- [ ] T010 Update `extensions/shachiku-ai/media/index.html` — WebView HTML に設定項目表示のためのデータ属性または隠し要素を追加し、`setAnimationSpeed`, `setPanelSize`, `setDebugLogging`, `setReducedMotion` の各メッセージに対応したハンドラーを `window.addEventListener('message', ...)` 内に追加する
-- [ ] T011 Update `extensions/shachiku-ai/media/style.css` — パネルサイズ変更に対応するため、`#character-canvas` の width/height を可変にし、`#app` のレイアウトを `small` (240×160) / `medium` (320×213) / `large` (480×320) の 3 段階で切り替えられるように CSS クラスを追加する
-- [ ] T012 Update `extensions/shachiku-ai/src/panel.ts` — Phase 1 向けに拡張:
+- [X] T006 [P] Create `extensions/shachiku-ai/src/inferenceEngine.ts` — `InferenceEngine` クラスのスケルトンを作成。公開インターフェース（`initialize()`, `estimate()`, `onStateChange()`, `reset()`, `dispose()`）と内部状態（`estimatedStatus`, `confidence`, `lastActivityTime`, `lastTransitionTime`）を定義する。data-model.md の `InferenceState` エンティティに準拠
+- [X] T007 [P] Create `extensions/shachiku-ai/src/animator.ts` — アニメーション状態管理クラス `Animator` を作成。9 状態の遷移ロジック（data-model.md の状態遷移図に準拠）、単発アニメーションの自動復帰タイマー（`commuting_in`/`error`/`celebrating`/`commuting_out` → `idle`, `react_click` → `previousAnimationState`）、割り込み管理（任意の状態から `react_click` を受け付け、終了後復帰）を実装する
+- [X] T008 [P] Create Spritesheet asset — Aseprite で `extensions/shachiku-ai/media/sprites/shachiku-employee-spritesheet.png` を作成（48×64px × 18 フレーム = 864×64px）。research.md の Spritesheet レイアウト仕様に従い、Phase 0 のプログラム描画パターンを参照して 9 状態各 2 フレームを配置する。Indexed Color PNG 形式
+- [X] T009 Update `extensions/shachiku-ai/media/canvas.js` — Phase 0 のプログラム描画に加え、Spritesheet 読み込み・描画モードを追加する。`Image` オブジェクトで Spritesheet をロードし、`ctx.drawImage()` で該当フレームを切り出して描画する。`setAnimationSpeed` メッセージを受信した際にアニメーション速度を変更する。`setPanelSize` で Canvas サイズを変更する。`setReducedMotion` でアニメーションを無効化する
+- [X] T010 Update `extensions/shachiku-ai/media/index.html` — WebView HTML に設定項目表示のためのデータ属性または隠し要素を追加し、`setAnimationSpeed`, `setPanelSize`, `setDebugLogging`, `setReducedMotion` の各メッセージに対応したハンドラーを `window.addEventListener('message', ...)` 内に追加する
+- [X] T011 Update `extensions/shachiku-ai/media/style.css` — パネルサイズ変更に対応するため、`#character-canvas` の width/height を可変にし、`#app` のレイアウトを `small` (240×160) / `medium` (320×213) / `large` (480×320) の 3 段階で切り替えられるように CSS クラスを追加する
+- [X] T012 Update `extensions/shachiku-ai/src/panel.ts` — Phase 1 向けに拡張:
   - `setAnimationSpeed`, `setPanelSize`, `setDebugLogging`, `setReducedMotion` の 4 つの新規メッセージ送信メソッドを追加（contracts/message-protocol.md 準拠）
   - `vscode.workspace.onDidChangeConfiguration` を購読し、設定変更を検知して WebView に反映する
   - パネルサイズ変更時に `panel.webview` の options を更新する
   - レート制限（FR-305: 1 秒間に 10 回以上のトグル防止）を実装
   - `ready` メッセージ受信時に全設定値を一度に送信する `syncAllSettings()` メソッドを追加
-- [ ] T013 Update `extensions/shachiku-ai/src/extension.ts` — Phase 1 向けに拡張:
+- [X] T013 Update `extensions/shachiku-ai/src/extension.ts` — Phase 1 向けに拡張:
   - `StatusProvider` に代わり `InferenceEngine` を初期化し、`panelManager` と連携させる
   - `InferenceEngine.onStateChange()` のコールバックで `panelManager.postMessage('setAnimationState', ...)` を呼び出す
   - `nameGenerator.generateName()` を初回起動時に呼び出し、`shachiku-ai.characterName` が未設定の場合のみ設定する（FR-303）
