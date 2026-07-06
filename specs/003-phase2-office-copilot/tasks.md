@@ -144,7 +144,7 @@ extensions/shachiku-ai/
 - [X] T049 [US2] Write SC-605 latency measurement test: validate Task API → animation state transition ≤ 1s in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
 - [X] T050 [P] Write SC-611 CPU measurement test: compare Phase 1 vs Phase 2 CPU usage (background rendering enabled/disabled) in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
 - [X] T051 [P] Validate `@vscode/test-electron` is configured for all integration tests in `extensions/shachiku-ai/vitest.config.ts`
-- [ ] T052 Final quality gate: run full test suite (`npm test`), verify coverage ≥ 80%, confirm all DoD criteria (DoD-001〜DoD-009) are satisfied
+- [X] T052 Final quality gate: run full test suite (`npm test`), verify coverage ≥ 80%, confirm all DoD criteria (DoD-001〜DoD-009) are satisfied
 
 **Checkpoint**: All Phase 2 features complete, performance optimized, cross-platform validated, quality gate passed
 
