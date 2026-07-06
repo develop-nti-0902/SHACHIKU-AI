@@ -111,16 +111,25 @@ export const workspace = {
 const _onDidStartTask = new EventEmitter<{ execution: { task: { name: string; source: string } } }>();
 const _onDidEndTask = new EventEmitter<{ execution: { task: { name: string } } }>();
 
+// Task Process events (T028)
+const _onDidStartTaskProcess = new EventEmitter<{ execution: { task: { name: string; detail?: string } }; exitCode?: number }>();
+const _onDidEndTaskProcess = new EventEmitter<{ execution: { task: { name: string; detail?: string } }; exitCode?: number }>();
+
 export const tasks = {
   onDidStartTask: _onDidStartTask.event.bind(_onDidStartTask),
   onDidEndTask: _onDidEndTask.event.bind(_onDidEndTask),
+  onDidStartTaskProcess: _onDidStartTaskProcess.event.bind(_onDidStartTaskProcess),
+  onDidEndTaskProcess: _onDidEndTaskProcess.event.bind(_onDidEndTaskProcess),
 };
 
 // Mock lm
+const _onDidChangeChatModels = new EventEmitter<void>();
+
 export const lm = {
   selectChatModels(_selector: { vendor?: string }): Promise<Array<{ id: string; vendor: string; name: string; maxInputTokens: number; family: string }>> {
     return Promise.resolve([]);
   },
+  onDidChangeChatModels: _onDidChangeChatModels.event.bind(_onDidChangeChatModels),
 };
 
 // Mock languages

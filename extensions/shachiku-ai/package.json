@@ -32,6 +32,10 @@
       {
         "command": "shachiku-ai.togglePanel",
         "title": "社畜AI: 表示/非表示切替"
+      },
+      {
+        "command": "shachiku-ai.insertMention",
+        "title": "社畜AI: @shachiku-ai.monitor を挿入"
       }
     ],
     "configuration": {

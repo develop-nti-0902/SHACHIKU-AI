@@ -119,6 +119,34 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(showPanelCommand, hidePanelCommand, togglePanelCommand);
 
+  // T026: ChatParticipant Track 1 UX — Status bar icon
+  const statusBarItem = vscode.window.createStatusBarItem(
+    'shachiku-ai.status',
+    vscode.StatusBarAlignment.Right,
+    100 // priority: right side, near other icons
+  );
+  statusBarItem.name = '社畜AI';
+  statusBarItem.text = '$(person) 社畜AI';
+  statusBarItem.tooltip = new vscode.MarkdownString(
+    '**社畜AI** — オフィスで働くキャラクター\n\n' +
+    'チャットで `@shachiku-ai.monitor` と入力して呼び出せます。\n' +
+    'クリックでパネルを表示/非表示'
+  );
+  statusBarItem.command = 'shachiku-ai.togglePanel';
+  statusBarItem.show();
+  context.subscriptions.push(statusBarItem);
+
+  // T026: @shachiku-ai.monitor 挿入コマンド
+  const insertMentionCommand = vscode.commands.registerCommand('shachiku-ai.insertMention', () => {
+    // Chat input に @shachiku-ai.monitor を挿入
+    vscode.env.clipboard.writeText('@shachiku-ai.monitor').then(() => {
+      vscode.commands.executeCommand('cursorLeft').then(() => {
+        vscode.commands.executeCommand('editor.action.clipboardPasteAction');
+      });
+    });
+  });
+  context.subscriptions.push(insertMentionCommand);
+
   // Show panel on startup if configured
   const visible = vscode.workspace.getConfiguration('shachiku-ai').get<boolean>('panelVisible', true);
   if (visible) {

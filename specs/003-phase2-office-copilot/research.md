@@ -192,3 +192,43 @@ desk → exit:       デスクから右端まで (約 130px / 1.5s)
 | アニメーション時 CPU | ~1.5% | 3% 以下（背景追加分 +2%以内） | ~2.5% | ダーティフラグ管理で不要再描画を抑制 |
 | インストールサイズ | 408KB | 3MB 以下 | ~500KB（背景PNG +50KB） | 問題なし |
 | フレームレート | 60fps | 60fps | 60fps（背景 + キャラクター別レイヤー） | 背景は変更時のみ再描画 |
+
+---
+
+## Topic 7: T027 ChatParticipant Track 2 — 非公開 API 調査
+
+### 調査目的
+FR-701 の完全達成（@mention 不要の自動傍受）を可能にする非公開 API の有無確認。
+
+### 調査方法
+
+| 方法 | 結果 |
+|------|------|
+| `@types/vscode` 1.125.0 API サーフェス確認 | `createChatParticipant` は @mention 必須。自動アタッチ / 全リクエスト傍受 API は存在しない |
+| VS Code 1.127.0 安定版 API ドキュメント確認 | Chat 参加に関する新規 API の追加は確認できず |
+| `github.copilot` 拡張が公開する API 調査 | Copilot 拡張は public API を公開していない |
+| `vscode.commands.executeCommand` 経由の非公開コマンド調査 | 非公開コマンドに依存することは Constitution II 違反となるため非実施 |
+
+### 調査結果
+
+| アプローチ | 実現可能性 | Constitution 適合 | リスク |
+|-----------|-----------|------------------|--------|
+| @mention 必須（現状維持） | ✅ 確実 | ✅ 適合 | ユーザーが明示的に @mention する必要あり |
+| `executeCommand` で Copilot 内部コマンド実行 | ⚠️ 可能性あり | ❌ 非公開 API | 将来の VS Code 更新で動作停止のリスク |
+| Copilot 拡張の exports に依存 | ⚠️ 可能性あり | ❌ 非公開 API | 同上 |
+| `onDidChangeChatModels` でモデル変動監視 | ✅ 確実 | ✅ 公開 API | モデル可用性は検知できるが、リクエスト内容は取得不可 |
+
+### 結論
+
+**Track 2 は Phase 2 では採用しない。**
+
+理由:
+1. 自動傍受を実現する公開 API は VS Code 1.127.0 時点で存在しない
+2. 非公開 API への依存は Constitution II に違反する
+3. Track 1（@mention + UX 強化）で十分な実用性を確保できる
+
+### Note: onDidChangeChatModels の活用
+
+`onDidChangeChatModels` は公開 API であり、モデル可用性の変動検知に利用可能。
+StatusBarMonitor（T025）でこれを活用し、Copilot モデルの利用可否を監視する。
+ただし、これは「リクエスト内容の取得」ではなく「モデル可用性の検知」に留まる。

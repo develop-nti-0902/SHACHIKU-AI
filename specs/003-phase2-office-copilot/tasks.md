@@ -108,17 +108,17 @@ extensions/shachiku-ai/
 
 ### Implementation for User Story 2
 
-- [ ] T025 [P] [US2] Investigate VS Code public API for Copilot Status Bar state monitoring. If public API exists, implement `StatusBarMonitor` (confidence 0.9). If not, document unavailability and skip. in `extensions/shachiku-ai/src/inferenceEngine.ts`
-- [ ] T026 [P] [US2] Implement ChatParticipant Track 1 UX enhancement: status bar resident icon with `@shachiku-ai.monitor` auto-insertion on click, tooltip display, and command palette shortcut in `extensions/shachiku-ai/src/extension.ts`
-- [ ] T027 [US2] Implement ChatParticipant Track 2: investigate non-public API options for @mention-less interception. Document findings in `specs/003-phase2-office-copilot/research.md`. Do NOT implement non-public API calls.
-- [ ] T028 [US2] Enhance `TaskStateMonitor` with task type classification (build/test/other), detailed animation mapping (task start→`working` with status text per FR-705, success→`celebrating`, failure→`error`), and verify state transition latency ≤ 1s (SC-605) in `extensions/shachiku-ai/src/inferenceEngine.ts`
-- [ ] T029 [US2] Implement `MonitorSignal` type definition, `MonitorKind` enum extension (`status_bar`), and `SignalHistory` management (last 50 signals ring buffer) in `extensions/shachiku-ai/src/inferenceEngine.ts`
-- [ ] T030 [US2] Implement multi-signal weighted average integration in `InferenceEngine.integrateSignals()`: confidence-based scoring, zero-confidence monitor exclusion, final state selection in `extensions/shachiku-ai/src/inferenceEngine.ts`
-- [ ] T031 [US2] Implement monitor auto-fallback mechanism: detect failed/unavailable monitors and gracefully continue with remaining monitors in `extensions/shachiku-ai/src/inferenceEngine.ts`
-- [ ] T032 [US2] Implement ChatParticipant interception success rate internal metrics (developer console logging only, no user-facing UI) in `extensions/shachiku-ai/src/inferenceEngine.ts`
-- [ ] T033 [P] [US2] Write multi-signal integration unit tests (weighted average calculation, confidence priority, all-monitor-failure edge case) with mock monitors in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
-- [ ] T034 [P] [US2] Write `StatusBarMonitor` unit tests with mock API (both API-available and API-unavailable scenarios) in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
-- [ ] T035 [US2] Write ChatParticipant interception integration test (request→working→complete→celebrating lifecycle, metrics output) in `extensions/shachiku-ai/tests/integration/messageProtocol.test.ts`
+- [X] T025 [P] [US2] Investigate VS Code public API for Copilot Status Bar state monitoring. If public API exists, implement `StatusBarMonitor` (confidence 0.9). If not, document unavailability and skip. in `extensions/shachiku-ai/src/inferenceEngine.ts`
+- [X] T026 [P] [US2] Implement ChatParticipant Track 1 UX enhancement: status bar resident icon with `@shachiku-ai.monitor` auto-insertion on click, tooltip display, and command palette shortcut in `extensions/shachiku-ai/src/extension.ts`
+- [X] T027 [US2] Implement ChatParticipant Track 2: investigate non-public API options for @mention-less interception. Document findings in `specs/003-phase2-office-copilot/research.md`. Do NOT implement non-public API calls.
+- [X] T028 [US2] Enhance `TaskStateMonitor` with task type classification (build/test/other), detailed animation mapping (task start→`working` with status text per FR-705, success→`celebrating`, failure→`error`), and verify state transition latency ≤ 1s (SC-605) in `extensions/shachiku-ai/src/inferenceEngine.ts`
+- [X] T029 [US2] Implement `MonitorSignal` type definition, `MonitorKind` enum extension (`status_bar`), and `SignalHistory` management (last 50 signals ring buffer) in `extensions/shachiku-ai/src/inferenceEngine.ts`
+- [X] T030 [US2] Implement multi-signal weighted average integration in `InferenceEngine.integrateSignals()`: confidence-based scoring, zero-confidence monitor exclusion, final state selection in `extensions/shachiku-ai/src/inferenceEngine.ts`
+- [X] T031 [US2] Implement monitor auto-fallback mechanism: detect failed/unavailable monitors and gracefully continue with remaining monitors in `extensions/shachiku-ai/src/inferenceEngine.ts`
+- [X] T032 [US2] Implement ChatParticipant interception success rate internal metrics (developer console logging only, no user-facing UI) in `extensions/shachiku-ai/src/inferenceEngine.ts`
+- [X] T033 [P] [US2] Write multi-signal integration unit tests (weighted average calculation, confidence priority, all-monitor-failure edge case) with mock monitors in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
+- [X] T034 [P] [US2] Write `StatusBarMonitor` unit tests with mock API (both API-available and API-unavailable scenarios) in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
+- [X] T035 [US2] Write ChatParticipant interception integration test (request→working→complete→celebrating lifecycle, metrics output) in `extensions/shachiku-ai/tests/integration/messageProtocol.test.ts`
 
 **Checkpoint**: US2 fully functional — multi-signal integration works, ChatParticipant UX enhanced, Task API fully mapped, weighted average verified
 
