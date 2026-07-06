@@ -6,6 +6,16 @@ import { generateName } from './nameGenerator';
 let panelManager: PanelManager | undefined;
 let inferenceEngine: InferenceEngine | undefined;
 
+// タイムアウト管理（T025）
+let workingStartTime: number = 0;
+let idleStartTime: number = Date.now();
+let coffeeBreakInserted: boolean = false;
+let overtimeInserted: boolean = false;
+const COFFEE_BREAK_TIMEOUT = 30_000;  // 30 秒
+const OVERTIME_TIMEOUT = 120_000;     // 2 分
+const COMMUTING_OUT_TIMEOUT = 600_000; // 10 分
+let timeoutCheckInterval: ReturnType<typeof setInterval> | null = null;
+
 export function activate(context: vscode.ExtensionContext): void {
   console.log('[社畜AI] Activating extension...');
 
@@ -35,7 +45,64 @@ export function activate(context: vscode.ExtensionContext): void {
     // 状態テキストの更新 (FR-108)
     const statusText = getStatusText(state.estimatedStatus, state.confidence);
     panelManager?.postMessage('setStateText', { text: statusText, confidence: state.confidence });
+
+    // タイムアウト管理の更新
+    if (state.estimatedStatus === 'working') {
+      if (workingStartTime === 0) {
+        workingStartTime = Date.now();
+        coffeeBreakInserted = false;
+        overtimeInserted = false;
+      }
+    } else {
+      workingStartTime = 0;
+      coffeeBreakInserted = false;
+      overtimeInserted = false;
+    }
+
+    if (state.estimatedStatus === 'idle') {
+      idleStartTime = Date.now();
+    }
   });
+
+  // タイムアウト監視（T025: 30s→coffee_break, 120s→overtime, 10min→commuting_out）
+  timeoutCheckInterval = setInterval(() => {
+    const now = Date.now();
+
+    // working 継続 → coffee_break / overtime
+    if (workingStartTime > 0 && panelManager) {
+      const workingDuration = now - workingStartTime;
+      if (workingDuration > OVERTIME_TIMEOUT && !overtimeInserted) {
+        panelManager.postMessage('setAnimationState', { state: 'overtime' });
+        panelManager.postMessage('setStateText', { text: '残業中…' });
+        overtimeInserted = true;
+        coffeeBreakInserted = true; // skip coffee_break
+        console.log('[社畜AI] Overtime timeout (120s)');
+      } else if (workingDuration > COFFEE_BREAK_TIMEOUT && !coffeeBreakInserted && !overtimeInserted) {
+        panelManager.postMessage('setAnimationState', { state: 'coffee_break' });
+        panelManager.postMessage('setStateText', { text: 'ひと休み…' });
+        coffeeBreakInserted = true;
+        console.log('[社畜AI] Coffee break timeout (30s)');
+        // 1 サイクル後 working に復帰
+        setTimeout(() => {
+          if (workingStartTime > 0 && panelManager) {
+            panelManager.postMessage('setAnimationState', { state: 'working' });
+            panelManager.postMessage('setStateText', { text: 'コーディング中…' });
+          }
+        }, 3000);
+      }
+    }
+
+    // idle 継続 → commuting_out
+    if (workingStartTime === 0 && panelManager) {
+      const idleDuration = now - idleStartTime;
+      if (idleDuration > COMMUTING_OUT_TIMEOUT) {
+        panelManager.postMessage('setAnimationState', { state: 'commuting_out' });
+        panelManager.postMessage('setStateText', { text: 'お疲れ様でした' });
+        idleStartTime = now; // 連続発火防止
+        console.log('[社畜AI] Commuting out timeout (10min)');
+      }
+    }
+  }, 5000); // 5 秒ごとにチェック
 
   // Register commands
   const showPanelCommand = vscode.commands.registerCommand('shachiku-ai.showPanel', () => {
@@ -65,6 +132,12 @@ export function activate(context: vscode.ExtensionContext): void {
 
 export function deactivate(): void {
   console.log('[社畜AI] Deactivating extension...');
+
+  // Clear timeout check interval
+  if (timeoutCheckInterval) {
+    clearInterval(timeoutCheckInterval);
+    timeoutCheckInterval = null;
+  }
 
   // Dispose inference engine
   if (inferenceEngine) {

@@ -58,6 +58,15 @@ export class InferenceEngine implements vscode.Disposable {
   private static readonly CONFIDENCE_THRESHOLD = 0.6;
   private static readonly MAX_BUFFER_ENTRIES = 200;
   private static readonly BUFFER_WINDOW_MS = 30_000; // 30 seconds
+  private static readonly IDLE_TIMEOUT_MS = 600_000; // 10 minutes
+  private static readonly WORKING_COFFEE_BREAK_MS = 30_000; // 30 seconds
+  private static readonly WORKING_OVERTIME_MS = 120_000; // 2 minutes
+
+  // タイムアウト管理用
+  private _coffeeBreakInserted: boolean = false;
+  private _overtimeInserted: boolean = false;
+  private _idleTimerStart: number = Date.now();
+  private _workingTimerStart: number = 0;
 
   constructor() {
     this._state = {
@@ -98,11 +107,115 @@ export class InferenceEngine implements vscode.Disposable {
   /**
    * 全モニターの入力を統合し、Copilot 状態を推定する
    * 信頼度が閾値（0.6）以上の場合、onStateChange コールバックを発火する
+   *
+   * 状態推定ルール（research.md Topic 3 参照）:
+   * - 30 秒以上編集なし → idle
+   * - 突然 200 文字以上の変更 → working (0.7-0.9)
+   * - 断続的な小変更 → working (0.4-0.6)
+   * - 100 文字/秒以上の継続的変更が 5 秒以上 → working (0.8-0.9)
+   * - 変更急停止（正常） → complete (0.5-0.6)
+   * - 10 分以上編集なし → idle (0.9)
    */
   estimate(): void {
-    // サブクラス/モニター実装時にオーバーライドされる
-    // Phase 2 (US1) で本実装
     this._pruneEditBuffer();
+    const now = Date.now();
+    const buffer = this._editBuffer;
+
+    if (buffer.length === 0) {
+      // 編集アクティビティなし → idle チェック
+      const idleDuration = now - this._state.lastActivityTime;
+      if (idleDuration > InferenceEngine.IDLE_TIMEOUT_MS) {
+        // 10 分以上 idle → commuting_out (T025)
+        this._transitionTo('idle', 0.9); // idle 継続を通知
+      }
+      // バッファが空なら、特に状態変化なし
+      return;
+    }
+
+    // 直近 5 秒間の編集アクティビティを分析
+    const recent5s = buffer.filter(e => now - e.timestamp < 5000);
+    const recent30s = buffer.filter(e => now - e.timestamp < 30000);
+
+    const totalChars5s = recent5s.reduce((sum, e) => sum + e.totalChars, 0);
+    const totalChars30s = recent30s.reduce((sum, e) => sum + e.totalChars, 0);
+    const changeCount30s = recent30s.length;
+    const burstRate = recent5s.length > 0 ? totalChars5s / 5 : 0; // chars/sec
+
+    // 状態推定ロジック
+    let estimatedStatus: CopilotStatus = 'idle';
+    let confidence = 0.5;
+
+    if (burstRate >= 100) {
+      // 100 chars/sec 以上の継続的変更 → ほぼ確定で Copilot 生成
+      estimatedStatus = 'working';
+      confidence = 0.85;
+      this._workingTimerStart = this._workingTimerStart || now;
+    } else if (totalChars5s >= 200) {
+      // 突然 200 文字以上の変更 → Copilot 補完/生成の典型的パターン
+      estimatedStatus = 'working';
+      confidence = 0.75;
+      this._workingTimerStart = this._workingTimerStart || now;
+    } else if (totalChars30s > 50 && changeCount30s >= 3) {
+      // 断続的な小変更
+      estimatedStatus = 'working';
+      confidence = 0.5;
+      this._workingTimerStart = this._workingTimerStart || now;
+    } else if (totalChars30s === 0 && this._state.estimatedStatus !== 'idle') {
+      // 編集急停止 → 完了推定
+      const timeSinceLastActivity = now - this._state.lastActivityTime;
+      if (timeSinceLastActivity > 3000) {
+        estimatedStatus = 'complete';
+        confidence = 0.55;
+        this._workingTimerStart = 0;
+        this._coffeeBreakInserted = false;
+        this._overtimeInserted = false;
+      }
+    }
+
+    // 継続時間に基づくタイムアウト処理 (T025)
+    if (estimatedStatus === 'working' && this._workingTimerStart > 0) {
+      const workingDuration = now - this._workingTimerStart;
+      if (workingDuration > InferenceEngine.WORKING_OVERTIME_MS && !this._overtimeInserted) {
+        // 2 分以上継続 → overtime
+        this._onStateChangeCallbacks.forEach(cb => {
+          try {
+            cb({ ...this._state, estimatedStatus: 'idle' });
+          } catch { /* ignore */ }
+        });
+        // Notify panel to show overtime through the callback
+        this._log('info', `Overtime timeout: working for ${(workingDuration / 1000).toFixed(0)}s`);
+        this._overtimeInserted = true;
+      } else if (workingDuration > InferenceEngine.WORKING_COFFEE_BREAK_MS && !this._coffeeBreakInserted && !this._overtimeInserted) {
+        // 30 秒以上継続 → coffee_break
+        this._log('info', `Coffee break timeout: working for ${(workingDuration / 1000).toFixed(0)}s`);
+        this._coffeeBreakInserted = true;
+      }
+    }
+
+    // 状態遷移（confidence >= 0.6 の場合のみ通知）
+    if (estimatedStatus !== this._state.estimatedStatus) {
+      this._transitionTo(estimatedStatus, confidence);
+    } else if (estimatedStatus === 'idle' && this._state.estimatedStatus === 'idle') {
+      // idle 継続のタイムアウト通知 (T025)
+      const idleDuration = now - this._idleTimerStart;
+      if (idleDuration > InferenceEngine.IDLE_TIMEOUT_MS) {
+        // 10 分以上 idle → commuting_out
+        this._idleTimerStart = now; // リセット（連続発火防止）
+      }
+    }
+
+    // idle 状態ならタイマーをリセット
+    if (estimatedStatus !== 'working') {
+      this._workingTimerStart = 0;
+      this._coffeeBreakInserted = false;
+      this._overtimeInserted = false;
+    }
+
+    if (estimatedStatus === 'idle') {
+      this._idleTimerStart = Math.min(this._idleTimerStart, now);
+    } else {
+      this._idleTimerStart = now;
+    }
   }
 
   /**

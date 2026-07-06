@@ -37,6 +37,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
+      vscode: resolve(__dirname, 'tests/__mocks__/vscode'),
     },
   },
 });

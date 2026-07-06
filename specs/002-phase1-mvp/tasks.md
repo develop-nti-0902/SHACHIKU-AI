@@ -67,21 +67,21 @@ description: "Phase 1 MVP の実装タスク一覧 — 状態連動・設定制�
 
 **Tests for User Story 1** ⚠️
 
-- [ ] T014 [P] [US1] Write unit test for `InferenceEngine` — `CopilotAccessChecker` モジュールのテスト: `lm.selectChatModels` がモデル一覧を返す場合/空を返す場合の分岐を `tests/unit/inferenceEngine.test.ts` に実装する
-- [ ] T015 [P] [US1] Write unit test for `InferenceEngine` — `EditorActivityMonitor` モジュールのテスト: 編集バッファが 200 エントリ上限で古いエントリから削除されること、30 秒経過したエントリが削除されることを検証する
-- [ ] T016 [P] [US1] Write unit test for `Animator` — アニメーション状態遷移図のテスト: 全 9 状態の遷移が data-model.md の状態遷移図に従うこと、不正な遷移が `idle` にフォールバックすること、`react_click` 割り込み後に直前状態に復帰することを検証（`tests/unit/animator.test.ts`）
-- [ ] T017 [US1] Write integration test for Extension ↔ WebView message protocol — `tests/integration/messageProtocol.test.ts` に Extension Host 上でのメッセージパッシング検証を実装。`setAnimationState` メッセージ送信 → WebView 応答確認、`characterClicked` 受信 → `react_click` 発行の一連のフローを `@vscode/test-electron` で検証する
+- [X] T014 [P] [US1] Write unit test for `InferenceEngine` — `CopilotAccessChecker` モジュールのテスト: `lm.selectChatModels` がモデル一覧を返す場合/空を返す場合の分岐を `tests/unit/inferenceEngine.test.ts` に実装する
+- [X] T015 [P] [US1] Write unit test for `InferenceEngine` — `EditorActivityMonitor` モジュールのテスト: 編集バッファが 200 エントリ上限で古いエントリから削除されること、30 秒経過したエントリが削除されることを検証する
+- [X] T016 [P] [US1] Write unit test for `Animator` — アニメーション状態遷移図のテスト: 全 9 状態の遷移が data-model.md の状態遷移図に従うこと、不正な遷移が `idle` にフォールバックすること、`react_click` 割り込み後に直前状態に復帰することを検証（`tests/unit/animator.test.ts`）
+- [X] T017 [US1] Write integration test for Extension ↔ WebView message protocol — `tests/integration/messageProtocol.test.ts` に Extension Host 上でのメッセージパッシング検証を実装。`setAnimationState` メッセージ送信 → WebView 応答確認、`characterClicked` 受信 → `react_click` 発行の一連のフローを `@vscode/test-electron` で検証する
 
 **Implementation for User Story 1**
 
-- [ ] T018 [P] [US1] Implement `CopilotAccessChecker` in `src/inferenceEngine.ts` — `vscode.lm.selectChatModels({ vendor: 'copilot' })` をラップし、Copilot モデルの利用可否を確認する。結果を `activeMonitors` に記録する。Phase 0 の T008 コードを流用
-- [ ] T019 [P] [US1] Implement `EditorActivityMonitor` in `src/inferenceEngine.ts` — `vscode.workspace.onDidChangeTextDocument` イベントを監視し、編集バッファ（最大 200 エントリ / 直近 30 秒）を管理する。Phase 0 の T010 (approach 3) コードをベースに、200 エントリ上限・30 秒時間枠の制約を追加。`estimate()` から参照可能な形で公開する
-- [ ] T020 [P] [US1] Implement `CompletionTriggerMonitor` in `src/inferenceEngine.ts` — `vscode.languages.registerInlineCompletionItemProvider` で補完トリガーを監視し、`triggerKind` を記録して推論エンジンの補助指標として提供する。Phase 0 の T011 (approach 4) コードを流用
-- [ ] T021 [P] [US1] Implement `TaskStateMonitor` in `src/inferenceEngine.ts` — `vscode.tasks.onDidStartTask` / `onDidEndTask` を購読し、タスク状態を管理する。Phase 0 の T012 (approach 5) コードを流用。社員アニメーションの独立した状態入力として利用する
-- [ ] T022 [P] [US1] Implement `ChatParticipantMonitor` in `src/inferenceEngine.ts` — `vscode.chat.createChatParticipant('shachiku-ai.monitor', ...)` を作成し、自前参加者のリクエストライフサイクルを推論の参考指標として提供する。Phase 0 の T009 (approach 2) コードを流用
-- [ ] T023 [US1] Implement `InferenceEngine.estimate()` — 全モニターの入力を統合し、data-model.md の状態推定ルール（research.md Topic 3 参照）に基づいて Copilot 状態を `idle`/`working`/`complete`/`error` の 4 値に推定する。信頼度（0.0〜1.0）を計算し、閾値 0.6 以上の場合のみ `onStateChange` コールバックを発火する
-- [ ] T024 [US1] Implement state text display (FR-108) — `InferenceEngine` の状態変化に応じてパネル下部の状態テキストを更新: idle→"待機中", working→"コーディング中…", complete→"タスク完了！", error→"エラー対応中…"。信頼度が低い場合（< 0.6）は状態遷移せずテキストのみ更新する。`setStateText` メッセージを `panel.ts` 経由で送信
-- [ ] T025 [US1] Implement timeout-based transitions — 30 秒以上 `working` 継続で `coffee_break` を挿入（1 サイクル後 `working` 復帰）、120 秒以上継続で `overtime` に遷移、10 分以上 idle 継続で `commuting_out` を発行。全てのタイムアウトは `animator.ts` の状態管理と連携する
+- [X] T018 [P] [US1] Implement `CopilotAccessChecker` in `src/inferenceEngine.ts` — `vscode.lm.selectChatModels({ vendor: 'copilot' })` をラップし、Copilot モデルの利用可否を確認する。結果を `activeMonitors` に記録する。Phase 0 の T008 コードを流用
+- [X] T019 [P] [US1] Implement `EditorActivityMonitor` in `src/inferenceEngine.ts` — `vscode.workspace.onDidChangeTextDocument` イベントを監視し、編集バッファ（最大 200 エントリ / 直近 30 秒）を管理する。Phase 0 の T010 (approach 3) コードをベースに、200 エントリ上限・30 秒時間枠の制約を追加。`estimate()` から参照可能な形で公開する
+- [X] T020 [P] [US1] Implement `CompletionTriggerMonitor` in `src/inferenceEngine.ts` — `vscode.languages.registerInlineCompletionItemProvider` で補完トリガーを監視し、`triggerKind` を記録して推論エンジンの補助指標として提供する。Phase 0 の T011 (approach 4) コードを流用
+- [X] T021 [P] [US1] Implement `TaskStateMonitor` in `src/inferenceEngine.ts` — `vscode.tasks.onDidStartTask` / `onDidEndTask` を購読し、タスク状態を管理する。Phase 0 の T012 (approach 5) コードを流用。社員アニメーションの独立した状態入力として利用する
+- [X] T022 [P] [US1] Implement `ChatParticipantMonitor` in `src/inferenceEngine.ts` — `vscode.chat.createChatParticipant('shachiku-ai.monitor', ...)` を作成し、自前参加者のリクエストライフサイクルを推論の参考指標として提供する。Phase 0 の T009 (approach 2) コードを流用
+- [X] T023 [US1] Implement `InferenceEngine.estimate()` — 全モニターの入力を統合し、data-model.md の状態推定ルール（research.md Topic 3 参照）に基づいて Copilot 状態を `idle`/`working`/`complete`/`error` の 4 値に推定する。信頼度（0.0〜1.0）を計算し、閾値 0.6 以上の場合のみ `onStateChange` コールバックを発火する
+- [X] T024 [US1] Implement state text display (FR-108) — `InferenceEngine` の状態変化に応じてパネル下部の状態テキストを更新: idle→"待機中", working→"コーディング中…", complete→"タスク完了！", error→"エラー対応中…"。信頼度が低い場合（< 0.6）は状態遷移せずテキストのみ更新する。`setStateText` メッセージを `panel.ts` 経由で送信
+- [X] T025 [US1] Implement timeout-based transitions — 30 秒以上 `working` 継続で `coffee_break` を挿入（1 サイクル後 `working` 復帰）、120 秒以上継続で `overtime` に遷移、10 分以上 idle 継続で `commuting_out` を発行。全てのタイムアウトは `animator.ts` の状態管理と連携する
 
 **Checkpoint**: Copilot 利用時、社員が「出勤→作業→コーヒーブレイク/残業→完了→退勤」のアニメーションを自動再生する。全テスト (T014-T017) が PASS する
 

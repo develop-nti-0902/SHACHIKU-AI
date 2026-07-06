@@ -92,7 +92,10 @@ export class Animator {
 
     // react_click は割り込み — 直前状態を保存
     if (config.kind === 'interrupt') {
-      this._previousAnimationState = previousState;
+      // react_click 中に再度 react_click が来た場合、previousAnimationState を上書きしない
+      if (this._currentState !== 'react_click') {
+        this._previousAnimationState = previousState;
+      }
     }
 
     // 既存の自動復帰タイマーをキャンセル
@@ -163,6 +166,11 @@ export class Animator {
    * data-model.md の状態遷移図に準拠
    */
   private _isValidTransition(from: AnimationState, to: AnimationState): boolean {
+    // 同じ状態への遷移は許可（ノーオペレーション）
+    if (from === to) {
+      return true;
+    }
+
     // react_click は任意の状態から許可（割り込み）
     if (to === 'react_click') {
       return true;
