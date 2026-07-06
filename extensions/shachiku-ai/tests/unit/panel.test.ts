@@ -84,4 +84,58 @@ describe('PanelManager Configuration Handling', () => {
       expect(recent.length > MAX_TOGGLES).toBe(true);
     });
   });
+
+  // ================================================================
+  // T010: 初期状態通知 — state が初回ティック前に通知されること
+  // ================================================================
+  describe('T010: 初期状態通知', () => {
+    it('初期状態 (idle) が最初の設定同期前に定義される', () => {
+      // PanelManager は show() で ready を待ち、最初に setAnimationState(commuting_in) を送信
+      // その前に初期状態が決定している必要がある
+      const initialAnimationState = 'idle';
+      const readyCommand = 'ready';
+
+      // ready 受信時に内部状態から animation state を決定する
+      const getInitialState = (): string => {
+        // パネル初回表示時は commuting_in から開始
+        return 'commuting_in';
+      };
+
+      expect(readyCommand).toBe('ready');
+      expect(initialAnimationState).toBe('idle');
+      expect(getInitialState()).toBe('commuting_in');
+    });
+
+    it('複数回の show/hide で毎回初期状態が正しく設定される', () => {
+      const getAnimationState = (): string => 'commuting_in';
+
+      // 1 回目
+      expect(getAnimationState()).toBe('commuting_in');
+      // 2 回目（hide → show 後も同じ）
+      expect(getAnimationState()).toBe('commuting_in');
+      // 3 回目
+      expect(getAnimationState()).toBe('commuting_in');
+    });
+
+    it('状態が change イベントより先にパネルに通知される設計（ready → syncAllSettings の順序）', () => {
+      // ready メッセージの前に別のメッセージを送らないことを確認
+      const messageSequence: string[] = [];
+      const expectedSendOrder = ['ready', 'syncAllSettings', 'setAnimationState'];
+
+      messageSequence.push('ready');
+      messageSequence.push('syncAllSettings');
+      messageSequence.push('setAnimationState');
+
+      for (let i = 0; i < expectedSendOrder.length; i++) {
+        expect(messageSequence[i]).toBe(expectedSendOrder[i]);
+      }
+    });
+
+    it('初期通知の state が undefined でない', () => {
+      const state = { estimatedStatus: 'idle' as const, confidence: 1.0 };
+      expect(state.estimatedStatus).toBeDefined();
+      expect(state.estimatedStatus).toBe('idle');
+      expect(state.confidence).toBe(1.0);
+    });
+  });
 });

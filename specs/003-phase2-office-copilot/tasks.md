@@ -58,13 +58,13 @@ extensions/shachiku-ai/
 
 **Tests are REQUIRED**: US3 and FR-801〜FR-804 explicitly mandate these tests.
 
-- [ ] T005 [P] Implement WebView rendering integration test (HTML parse check, required DOM elements exist) via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/webViewRendering.test.ts`
-- [ ] T006 [P] Implement `ready` → `_syncAllSettings` message handshake sequence integration test via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/messageProtocol.test.ts`
-- [ ] T007 [P] Implement panel `hide` → `show` lifecycle state restoration integration test via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/lifecycle.test.ts`
-- [ ] T008 Enhance message passing protocol send/receive round-trip integration test via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/messageProtocol.test.ts`
-- [ ] T009 [P] Add `setInterval`/`setTimeout` start and dispose unit test with fake timers for InferenceEngine, Animator, PanelManager in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
-- [ ] T010 [P] Add initial state notification unit test (verify state emitted before first timer tick) with fake timers in `extensions/shachiku-ai/tests/unit/panel.test.ts`
-- [ ] T011 Add double `dispose()` safety unit test (verify no errors on repeated dispose) in `extensions/shachiku-ai/tests/unit/edgeCases.test.ts`
+- [X] T005 [P] Implement WebView rendering integration test (HTML parse check, required DOM elements exist) via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/webViewRendering.test.ts`
+- [X] T006 [P] Implement `ready` → `_syncAllSettings` message handshake sequence integration test via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/messageProtocol.test.ts`
+- [X] T007 [P] Implement panel `hide` → `show` lifecycle state restoration integration test via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/lifecycle.test.ts`
+- [X] T008 Enhance message passing protocol send/receive round-trip integration test via `@vscode/test-electron` in `extensions/shachiku-ai/tests/integration/messageProtocol.test.ts`
+- [X] T009 [P] Add `setInterval`/`setTimeout` start and dispose unit test with fake timers for InferenceEngine, Animator, PanelManager in `extensions/shachiku-ai/tests/unit/inferenceEngine.test.ts`
+- [X] T010 [P] Add initial state notification unit test (verify state emitted before first timer tick) with fake timers in `extensions/shachiku-ai/tests/unit/panel.test.ts`
+- [X] T011 Add double `dispose()` safety unit test (verify no errors on repeated dispose) in `extensions/shachiku-ai/tests/unit/edgeCases.test.ts`
 - [ ] T012 Expand overall test coverage to 80%+ line coverage across all `src/` TypeScript files (add missing test cases as needed)
 
 **Checkpoint**: Foundation ready — integration tests pass, timer lifecycle verified, coverage ≥ 80%

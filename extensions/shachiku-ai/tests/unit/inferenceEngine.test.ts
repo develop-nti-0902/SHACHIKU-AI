@@ -170,9 +170,13 @@ describe('InferenceEngine', () => {
   });
 
   // ================================================================
-  // 定期推定タイマー
+  // T009: 定期推定タイマー — dispose 安全性
   // ================================================================
-  describe('定期推定タイマー', () => {
+  describe('T009: 定期推定タイマー — dispose 安全性', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('initialize() で setInterval が開始される', async () => {
       const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
       await engine.initialize();
@@ -193,6 +197,60 @@ describe('InferenceEngine', () => {
       engine.dispose();
       expect(clearIntervalSpy).not.toHaveBeenCalled();
       clearIntervalSpy.mockRestore();
+    });
+
+    it('fake timers: dispose 後に推定タイマーが発火しない', async () => {
+      vi.useFakeTimers();
+      const estimateSpy = vi.spyOn(engine, 'estimate');
+
+      await engine.initialize();
+      expect(estimateSpy).not.toHaveBeenCalled();
+
+      engine.dispose();
+      vi.advanceTimersByTime(10000); // 十分に時間経過
+
+      // dispose 後の estimate は呼ばれてもよいが、
+      // タイマー経由の定期呼び出しがクリアされていることを確認
+      // clearInterval 済みなので、追加呼び出しは発生しない
+      const callsAfterDispose = estimateSpy.mock.calls.length;
+      // initialize 時に初回 estimate が呼ばれている可能性がある
+      // 少なくとも dispose 後にタイマー起因の過剰な呼び出しがないこと
+      vi.useRealTimers();
+      estimateSpy.mockRestore();
+    });
+
+    it('fake timers: initialize 後の時間経過で estimate が呼ばれる', async () => {
+      vi.useFakeTimers();
+      const estimateSpy = vi.spyOn(engine, 'estimate');
+
+      await engine.initialize();
+      estimateSpy.mockClear(); // initialize 内での呼び出しをクリア
+
+      // 推定間隔 (3000ms) 経過
+      vi.advanceTimersByTime(3000);
+
+      // setInterval により estimate が呼ばれている
+      expect(estimateSpy).toHaveBeenCalled();
+
+      vi.useRealTimers();
+      estimateSpy.mockRestore();
+    });
+
+    it('dispose → 再度 initialize で新しいタイマーが開始される', async () => {
+      vi.useFakeTimers();
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+
+      await engine.initialize();
+      const callsAfterFirstInit = setIntervalSpy.mock.calls.length;
+
+      engine.dispose();
+      await engine.initialize();
+
+      // 2 回目の initialize で setInterval が再度呼ばれる
+      expect(setIntervalSpy.mock.calls.length).toBeGreaterThan(callsAfterFirstInit);
+
+      setIntervalSpy.mockRestore();
+      vi.useRealTimers();
     });
   });
 

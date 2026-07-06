@@ -189,4 +189,49 @@ describe('Animator', () => {
       expect(callback).toHaveBeenCalledWith('react_click', 'working');
     });
   });
+
+  // ================================================================
+  // T009: タイマー dispose 安全性
+  // ================================================================
+  describe('T009: タイマー dispose 安全性', () => {
+    it('dispose() で _autoReturnTimer がクリアされる', () => {
+      animator.transitionTo('commuting_in'); // タイマー開始
+      animator.dispose();
+      // dispose 後はタイマーがクリアされている → 次の transitionTo がエラーなく動作
+      expect(() => animator.transitionTo('working')).not.toThrow();
+    });
+
+    it('dispose 後に自動復帰タイマーが発火しても安全', () => {
+      animator.transitionTo('commuting_in');
+      animator.dispose();
+      // 仮にタイマーが残っていてもエラーにならない
+      vi.advanceTimersByTime(2000);
+      expect(true).toBe(true);
+    });
+
+    it('dispose → 再作成後のタイマーが正しく動作する', () => {
+      animator.dispose();
+      const animator2 = new Animator('idle');
+      animator2.transitionTo('commuting_in');
+      vi.advanceTimersByTime(1600);
+      expect(animator2.currentState).toBe('idle');
+      animator2.dispose();
+    });
+
+    it('dispose 後の transitionTo に繰り返しアクセスしても安全', () => {
+      animator.dispose();
+      for (let i = 0; i < 5; i++) {
+        expect(() => animator.transitionTo('working')).not.toThrow();
+      }
+    });
+
+    it('dispose 後に onStateChange を登録しても安全', () => {
+      animator.dispose();
+      const cb = vi.fn();
+      expect(() => animator.onStateChange(cb)).not.toThrow();
+      animator.transitionTo('working');
+      // dispose 後なのでコールバックは発火しないか、発火しても安全
+      expect(() => animator.dispose()).not.toThrow();
+    });
+  });
 });

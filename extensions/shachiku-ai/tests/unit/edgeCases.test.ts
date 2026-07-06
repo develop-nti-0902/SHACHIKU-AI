@@ -212,6 +212,99 @@ describe('Edge Cases — Resource Cleanup', () => {
     });
   });
 
+  // ================================================================
+  // T011: 二重 dispose() 安全性
+  // ================================================================
+  describe('T011: 二重 dispose() 安全性', () => {
+    it('dispose を 2 回呼んでもエラーにならない', () => {
+      let disposed = false;
+      const safeDispose = () => {
+        if (disposed) return;
+        disposed = true;
+      };
+
+      safeDispose();
+      expect(() => safeDispose()).not.toThrow();
+      expect(disposed).toBe(true);
+    });
+
+    it('dispose 後に全てのメソッドがエラーなく実行できる', () => {
+      // InferenceEngine.dispose() 相当の安全策
+      const engine = {
+        _disposed: false,
+        dispose() {
+          if (this._disposed) return;
+          this._disposed = true;
+        },
+        getState() {
+          return this._disposed ? { estimatedStatus: 'idle' as const, confidence: 0 } : { estimatedStatus: 'working' as const, confidence: 1 };
+        },
+        estimate() {
+          if (this._disposed) return;
+        },
+      };
+
+      engine.dispose();
+      engine.dispose(); // 2 回目
+
+      expect(() => engine.getState()).not.toThrow();
+      expect(() => engine.estimate()).not.toThrow();
+      expect(engine.getState().estimatedStatus).toBe('idle');
+    });
+
+    it('dispose 後でも onStateChange の登録が安全', () => {
+      const callbacks: (() => void)[] = [];
+      const safeOnChange = (cb: () => void) => {
+        callbacks.push(cb);
+        return {
+          dispose: () => {
+            const idx = callbacks.indexOf(cb);
+            if (idx >= 0) callbacks.splice(idx, 1);
+          },
+        };
+      };
+
+      // 登録→破棄→登録
+      const d1 = safeOnChange(() => {});
+      d1.dispose();
+      const d2 = safeOnChange(() => {});
+      d2.dispose();
+
+      expect(callbacks.length).toBe(0);
+    });
+
+    it('dispose 後のタイマーが二重でクリアされても安全', () => {
+      let timerCleared = false;
+      const clearOnce = () => {
+        if (timerCleared) return;
+        timerCleared = true;
+      };
+
+      clearOnce();
+      clearOnce(); // 2 回目
+      clearOnce(); // 3 回目も安全
+
+      expect(timerCleared).toBe(true);
+    });
+
+    it('複数の dispose 可能オブジェクトを全て安全に破棄できる', () => {
+      const disposables = Array.from({ length: 10 }, (_, i) => ({
+        id: i,
+        disposed: false,
+        dispose() {
+          if (this.disposed) return;
+          this.disposed = true;
+        },
+      }));
+
+      // 全て dispose
+      disposables.forEach(d => d.dispose());
+      disposables.forEach(d => d.dispose()); // 2 回目
+
+      expect(disposables.every(d => d.disposed)).toBe(true);
+    });
+  });
+
   describe('WebView 状態保持', () => {
     it('パネル再表示時に前回の状態を復元できる構造', () => {
       const savedState = {

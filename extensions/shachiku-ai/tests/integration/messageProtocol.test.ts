@@ -252,4 +252,123 @@ describe('Integration: Extension <-> WebView Message Protocol', () => {
       expect(() => disposeHandler()).not.toThrow();
     });
   });
+
+  // ================================================================
+  // T006: ready → _syncAllSettings ハンドシェイク Phase 2
+  // ================================================================
+  describe('T006: ready → _syncAllSettings ハンドシェイク拡張', () => {
+    beforeEach(() => {
+      mockPostMessage.mockClear();
+    });
+
+    it.todo('ready 受信後に timeBasedLighting 設定が送信される（Phase 3 T021 で実装）', () => {
+      // NOTE: PanelManager._syncAllSettings で setTimeBasedLighting が実装されたら有効化
+      panelManager.show();
+
+      const readyHandler = mockOnDidReceiveMessage.mock.calls[0]?.[0];
+      readyHandler({ command: 'ready' });
+
+      const commands = mockPostMessage.mock.calls.map(
+        (call: [{ command: string }]) => call[0].command
+      );
+      expect(commands).toContain('setTimeBasedLighting');
+    });
+
+    it.todo('ready 受信後に officeTheme 設定が送信される（Phase 3 T021 で実装）', () => {
+      // NOTE: PanelManager._syncAllSettings で setOfficeTheme が実装されたら有効化
+      panelManager.show();
+
+      const readyHandler = mockOnDidReceiveMessage.mock.calls[0]?.[0];
+      readyHandler({ command: 'ready' });
+
+      const commands = mockPostMessage.mock.calls.map(
+        (call: [{ command: string }]) => call[0].command
+      );
+      expect(commands).toContain('setOfficeTheme');
+    });
+
+    it('ready メッセージがパネル再作成後も毎回送信される', () => {
+      // 1 回目
+      panelManager.show();
+      const readyHandler1 = mockOnDidReceiveMessage.mock.calls[0]?.[0];
+      readyHandler1({ command: 'ready' });
+
+      const callsAfterFirstReady = mockPostMessage.mock.calls.length;
+
+      // hide → show（2 回目）
+      panelManager.hide();
+      panelManager.show();
+      const readyHandler2 = mockOnDidReceiveMessage.mock.calls[1]?.[0];
+      readyHandler2({ command: 'ready' });
+
+      // 2 回目の ready でも設定が送信されること
+      const callsAfterSecondReady = mockPostMessage.mock.calls.length;
+      expect(callsAfterSecondReady).toBeGreaterThan(callsAfterFirstReady);
+    });
+  });
+
+  // ================================================================
+  // T008: メッセージパッシングラウンドトリップ
+  // ================================================================
+  describe('T008: メッセージパッシングラウンドトリップ', () => {
+    beforeEach(() => {
+      mockPostMessage.mockClear();
+    });
+
+    it('setPanelSize メッセージが正しく送信される', () => {
+      panelManager.show();
+
+      panelManager.postMessage('setPanelSize', { width: 300, height: 400 });
+
+      expect(mockPostMessage).toHaveBeenCalledWith({
+        command: 'setPanelSize',
+        data: { width: 300, height: 400 },
+      });
+    });
+
+    it('setDebugLogging メッセージが正しく送信される', () => {
+      panelManager.show();
+
+      panelManager.postMessage('setDebugLogging', { enabled: true });
+
+      expect(mockPostMessage).toHaveBeenCalledWith({
+        command: 'setDebugLogging',
+        data: { enabled: true },
+      });
+    });
+
+    it('setReducedMotion メッセージが正しく送信される', () => {
+      panelManager.show();
+
+      panelManager.postMessage('setReducedMotion', { enabled: false });
+
+      expect(mockPostMessage).toHaveBeenCalledWith({
+        command: 'setReducedMotion',
+        data: { enabled: false },
+      });
+    });
+
+    it('setVisibility メッセージが正しく送信される', () => {
+      panelManager.show();
+
+      panelManager.postMessage('setVisibility', { visible: true });
+
+      expect(mockPostMessage).toHaveBeenCalledWith({
+        command: 'setVisibility',
+        data: { visible: true },
+      });
+    });
+
+    it('複数メッセージの連続送信が正しく動作する', () => {
+      panelManager.show();
+
+      panelManager.postMessage('setAnimationState', { state: 'working' });
+      panelManager.postMessage('setStateText', { text: 'coding' });
+      panelManager.postMessage('setAnimationSpeed', { speed: 1.5 });
+
+      expect(mockPostMessage).toHaveBeenCalledTimes(3);
+      expect(mockPostMessage.mock.calls[0][0].command).toBe('setAnimationState');
+      expect(mockPostMessage.mock.calls[2][0].command).toBe('setAnimationSpeed');
+    });
+  });
 });
