@@ -21,6 +21,12 @@ export class PanelManager implements vscode.Disposable {
   private static readonly MAX_TOGGLES_PER_SECOND = 10;
   private static readonly TOGGLE_WINDOW_MS = 1000;
 
+  // T041: WebView 状態保持用 — パネル再作成時に復元
+  private _lastAnimationState: string = 'idle';
+  private _lastStateText: string = '';
+  private _lastCharacterName: string = '社員';
+  private _lastVisibility: boolean = true;
+
   constructor(context: vscode.ExtensionContext, reducedMotion: boolean = false) {
     this._context = context;
     this._reducedMotion = reducedMotion;
@@ -128,7 +134,38 @@ export class PanelManager implements vscode.Disposable {
   // ================================================================
 
   postMessage(command: string, data?: unknown): void {
+    // T041: 状態を保存してパネル再作成時に復元
+    this._trackState(command, data);
     this._sendMessage(command, data);
+  }
+
+  /**
+   * 状態変化を追跡し、パネル再作成時の復元に備える（T041）
+   */
+  private _trackState(command: string, data?: unknown): void {
+    const payload = data as Record<string, unknown> | undefined;
+    switch (command) {
+      case 'setAnimationState':
+        if (payload?.state) {
+          this._lastAnimationState = payload.state as string;
+        }
+        break;
+      case 'setStateText':
+        if (payload?.text) {
+          this._lastStateText = payload.text as string;
+        }
+        break;
+      case 'setVisibility':
+        if (payload?.visible !== undefined) {
+          this._lastVisibility = payload.visible as boolean;
+        }
+        break;
+      case 'setCharacterName':
+        if (payload?.name) {
+          this._lastCharacterName = payload.name as string;
+        }
+        break;
+    }
   }
 
   private _sendMessage(command: string, data?: unknown): void {
@@ -144,8 +181,9 @@ export class PanelManager implements vscode.Disposable {
   private _syncAllSettings(): void {
     const config = vscode.workspace.getConfiguration('shachiku-ai');
 
-    // キャラクター名
-    const name = config.get<string>('characterName', '社員');
+    // キャラクター名（保存済みの名前を優先）
+    const configName = config.get<string>('characterName', '社員');
+    const name = this._lastCharacterName !== '社員' ? this._lastCharacterName : configName;
     this._sendMessage('setCharacterName', { name });
 
     // アニメーション速度
@@ -164,11 +202,21 @@ export class PanelManager implements vscode.Disposable {
     // Reduced motion
     this._sendMessage('setReducedMotion', { enabled: this._reducedMotion });
 
-    // 初期アニメーション状態
-    this._sendMessage('setAnimationState', { state: 'commuting_in' });
+    // 可視性（保存済みの状態を復元）
+    this._sendMessage('setVisibility', { visible: this._lastVisibility });
+
+    // T041: 保存済みアニメーション状態の復元
+    // 初回表示時は commuting_in、再表示時は保存状態を使用
+    const animState = this._lastAnimationState === 'commuting_in' ? 'commuting_in'
+      : this._lastAnimationState;
+    this._sendMessage('setAnimationState', { state: animState });
 
     // 状態テキスト
-    this._sendMessage('setStateText', { text: '出勤しました' });
+    if (this._lastStateText) {
+      this._sendMessage('setStateText', { text: this._lastStateText });
+    } else {
+      this._sendMessage('setStateText', { text: '出勤しました' });
+    }
   }
 
   private _getPanelDimensions(size: string): { width: number; height: number } {

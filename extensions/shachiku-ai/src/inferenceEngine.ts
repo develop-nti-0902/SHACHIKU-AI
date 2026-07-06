@@ -62,6 +62,9 @@ export class InferenceEngine implements vscode.Disposable {
   private static readonly WORKING_COFFEE_BREAK_MS = 30_000; // 30 seconds
   private static readonly WORKING_OVERTIME_MS = 120_000; // 2 minutes
 
+  // Copilot 利用可否（T038: フォールバック制御用）
+  private _copilotAvailable: boolean = false;
+
   // タイムアウト管理用
   private _coffeeBreakInserted: boolean = false;
   private _overtimeInserted: boolean = false;
@@ -102,6 +105,13 @@ export class InferenceEngine implements vscode.Disposable {
    */
   getState(): InferenceState {
     return { ...this._state };
+  }
+
+  /**
+   * Copilot が利用可能かどうかを返す（T038: フォールバック制御用）
+   */
+  isCopilotAvailable(): boolean {
+    return this._copilotAvailable;
   }
 
   /**
@@ -328,12 +338,15 @@ export class InferenceEngine implements vscode.Disposable {
     try {
       const models = await vscode.lm.selectChatModels({ vendor: 'copilot' });
       if (models.length > 0) {
+        this._copilotAvailable = true;
         this._state.activeMonitors.push('copilot_access');
         this._log('info', `CopilotAccessChecker: ${models.length} model(s) available`);
       } else {
+        this._copilotAvailable = false;
         this._log('info', 'CopilotAccessChecker: No Copilot models available (will fallback)');
       }
     } catch (err) {
+      this._copilotAvailable = false;
       this._log('error', `CopilotAccessChecker init failed: ${String(err)}`);
     }
   }

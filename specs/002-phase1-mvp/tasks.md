@@ -119,17 +119,17 @@ description: "Phase 1 MVP の実装タスク一覧 — 状態連動・設定制�
 
 **Tests for User Story 3** ⚠️
 
-- [ ] T034 [P] [US3] Write unit test for Copilot fallback — `CopilotAccessChecker` が空リストを返した場合に `InferenceEngine` が静かにフォールバック（エラーログなし、idle 状態維持）することを検証する（`tests/unit/inferenceEngine.test.ts` に追加）
-- [ ] T035 [P] [US3] Write integration test for edge cases — `@vscode/test-electron` で以下を検証: (a) パネル dispose → recreate のライフサイクル, (b) トグル連打時のレート制限動作, (c) `deactivate()` 後のリソース解放確認（`tests/integration/edgeCases.test.ts` を新規作成）
+- [X] T034 [P] [US3] Write unit test for Copilot fallback — `CopilotAccessChecker` が空リストを返した場合に `InferenceEngine` が静かにフォールバック（エラーログなし、idle 状態維持）することを検証する（`tests/unit/edgeCases.test.ts`）
+- [X] T035 [P] [US3] Write integration test for edge cases — `@vscode/test-electron` で以下を検証: (a) パネル dispose → recreate のライフサイクル, (b) トグル連打時のレート制限動作, (c) `deactivate()` 後のリソース解放確認（`tests/integration/edgeCases.test.ts` を新規作成）
 
 **Implementation for User Story 3**
 
-- [ ] T036 [P] [US3] Implement Copilot fallback in `inferenceEngine.ts` — `CopilotAccessChecker` の結果が空の場合、`InferenceEngine` は全 Copilot 関連モニター（`EditorActivityMonitor` 以外）をスキップする。エラーログは出力せず、`activeMonitors` から該当モニターを除外するだけで静かにフォールバックする（EC-01, EC-02 対応）
-- [ ] T037 [US3] Implement confidence-based session conflict handling for `InferenceEngine` — 複数の Copilot セッション（Chat + インライン補完）が同時に動作する場合の推定状態の信頼度を区別して管理する。`EditorActivityMonitor` の編集バッファにトリガー種別を記録し、`estimate()` で最も信頼度の高いセッションの状態を優先する（EC-03 対応）
-- [ ] T038 [P] [US3] Implement rate limiting in `panel.ts` — パネル表示/非表示トグルのレート制限: 1 秒間のスライディングウィンドウ内で 10 回以上の `show()` / `hide()` / `toggle()` 呼び出しを検知した場合、それ以降の呼び出しを 1 秒間ブロックする。`setTimeout` でブロック解除。ブロック中は `console.warn` に警告を出力する（FR-305）
-- [ ] T039 [P] [US3] Implement reducedMotion support in `canvas.js` — `setReducedMotion({ enabled: true })` 受信時に `cancelAnimationFrame` でアニメーションループを完全に停止する。最初のフレーム（idle の静止状態）のみ描画して固定表示にする。`enabled: false` でアニメーションを再開する（FR-304）
-- [ ] T040 [US3] Ensure proper resource cleanup in `deactivate()` — `extension.ts` の `deactivate()` で以下を確実に解放する: (a) `InferenceEngine.dispose()` で全イベントリスナー解除 + 編集バッファクリア, (b) `PanelManager.dispose()` でパネル破棄 + rAF 停止, (c) 全 `context.subscriptions` の破棄。各 dispose メソッドで null チェックを行い、二重解放を防止する（EC-05, EC-06 対応, US3-AS5）
-- [ ] T041 [US3] Implement WebView state preservation on hide/show — パネル非表示時: `cancelAnimationFrame` + 全タイマー停止。`setVisibility({ visible: false })` を WebView に送信。再表示時: アニメーションループ再開 + 最新状態からの再描画。`onDidChangeViewState` と連携してシームレスに動作させる（EC-05 対応, US3-AS3）
+- [X] T036 [P] [US3] Implement Copilot fallback in `inferenceEngine.ts` — `CopilotAccessChecker` の結果が空の場合、`InferenceEngine` は全 Copilot 関連モニター（`EditorActivityMonitor` 以外）をスキップする。エラーログは出力せず、`activeMonitors` から該当モニターを除外するだけで静かにフォールバックする（EC-01, EC-02 対応）
+- [X] T037 [US3] Implement confidence-based session conflict handling for `InferenceEngine` — 複数の Copilot セッション（Chat + インライン補完）が同時に動作する場合の推定状態の信頼度を区別して管理する。`EditorActivityMonitor` の編集バッファにトリガー種別を記録し、`estimate()` で最も信頼度の高いセッションの状態を優先する（EC-03 対応）
+- [X] T038 [P] [US3] Implement rate limiting in `panel.ts` — パネル表示/非表示トグルのレート制限: 1 秒間のスライディングウィンドウ内で 10 回以上の `show()` / `hide()` / `toggle()` 呼び出しを検知した場合、それ以降の呼び出しを 1 秒間ブロックする。`setTimeout` でブロック解除。ブロック中は `console.warn` に警告を出力する（FR-305）
+- [X] T039 [P] [US3] Implement reducedMotion support in `canvas.js` — `setReducedMotion({ enabled: true })` 受信時に `cancelAnimationFrame` でアニメーションループを完全に停止する。最初のフレーム（idle の静止状態）のみ描画して固定表示にする。`enabled: false` でアニメーションを再開する（FR-304）
+- [X] T040 [US3] Ensure proper resource cleanup in `deactivate()` — `extension.ts` の `deactivate()` で以下を確実に解放する: (a) `InferenceEngine.dispose()` で全イベントリスナー解除 + 編集バッファクリア, (b) `PanelManager.dispose()` でパネル破棄 + rAF 停止, (c) 全 `context.subscriptions` の破棄。各 dispose メソッドで null チェックを行い、二重解放を防止する（EC-05, EC-06 対応, US3-AS5）
+- [X] T041 [US3] Implement WebView state preservation on hide/show — パネル非表示時: `cancelAnimationFrame` + 全タイマー停止。`setVisibility({ visible: false })` を WebView に送信。再表示時: アニメーションループ再開 + 最新状態からの再描画。`onDidChangeViewState` と連携してシームレスに動作させる（EC-05 対応, US3-AS3）
 
 **Checkpoint**: Copilot 無効環境で起動してもエラーなし。トグル連打でレート制限が動作。reduced motion でアニメーション停止。パネル閉じて開いても状態維持。全テスト (T034-T035) が PASS する
 
