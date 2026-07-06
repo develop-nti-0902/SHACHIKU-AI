@@ -95,17 +95,17 @@ description: "Phase 1 MVP の実装タスク一覧 — 状態連動・設定制�
 
 **Tests for User Story 2** ⚠️
 
-- [ ] T026 [P] [US2] Write unit test for `nameGenerator.ts` — `generateName()` が名字＋名前の形式で文字列を返すこと、`isValidCustomName()` が 1〜20 文字の入力を正しく検証することを確認（`tests/unit/nameGenerator.test.ts`）
-- [ ] T027 [P] [US2] Write unit test for `panel.ts` configuration handling — 設定変更イベント（`onDidChangeConfiguration`）が正しく検知され、対応するメッセージ（`setAnimationSpeed`, `setPanelSize`）がパネルに送信されることをモックで検証する（`tests/unit/panel.test.ts`）
+- [X] T026 [P] [US2] Write unit test for `nameGenerator.ts` — `generateName()` が名字＋名前の形式で文字列を返すこと、`isValidCustomName()` が 1〜20 文字の入力を正しく検証することを確認（`tests/unit/nameGenerator.test.ts`）
+- [X] T027 [P] [US2] Write unit test for `panel.ts` configuration handling — 設定変更イベント（`onDidChangeConfiguration`）が正しく検知され、対応するメッセージ（`setAnimationSpeed`, `setPanelSize`）がパネルに送信されることをモックで検証する（`tests/unit/panel.test.ts`）
 
 **Implementation for User Story 2**
 
-- [ ] T028 [P] [US2] Add 3 new configuration items to `extensions/shachiku-ai/package.json` — `contributes.configuration.properties` に以下を追加: `shachiku-ai.animationSpeed` (number, 0.5〜2.0, default 1.0), `shachiku-ai.panelSize` (enum: "small"/"medium"/"large", default "small"), `shachiku-ai.debugLogging` (boolean, default false)。既存の `panelVisible`, `characterName` と合わせて計 5 項目にする
-- [ ] T029 [P] [US2] Enable `nameGenerator.ts` for first-run default name — `extension.ts` の `activate()` 内で、`context.globalState.get('nameInitialized')` が false の場合のみ `generateName()` を呼び出し、その結果を `shachiku-ai.characterName` のデフォルト値として VS Code 設定に書き込む。`context.globalState.update('nameInitialized', true)` で初期化済みフラグを保存する。既存の手動設定値を上書きしないよう `Inspect first / user value` を確認する
-- [ ] T030 [US2] Implement configuration change handler in `panel.ts` — `vscode.workspace.onDidChangeConfiguration` で `shachiku-ai` 設定の変更を検知し、該当するメッセージ（`setAnimationSpeed` / `setPanelSize` / `setCharacterName` / `setDebugLogging`）を WebView に送信する。`e.affectsConfiguration('shachiku-ai.animationSpeed')` 等でフィルタリングする
-- [ ] T031 [US2] Implement animation speed control in `canvas.js` — `setAnimationSpeed` メッセージを受信したら `FRAME_DURATION` 定数を speed 値で除算し、アニメーションフレームの切り替え間隔を変更する（1.0 = 150ms/frame, 2.0 = 75ms/frame, 0.5 = 300ms/frame）
-- [ ] T032 [US2] Implement panel size switching in `panel.ts` + `canvas.js` — `panel.ts` で `setPanelSize` メッセージ受信時に Canvas の width/height 属性を変更し、CSS クラスを切り替える。サイズ対応表: small=240x160, medium=320x213, large=480x320。`panel.ts` 側では `panel.webview` 再作成は行わず、メッセージのみで制御する
-- [ ] T033 [US2] Implement debug logging toggle — `setDebugLogging` が true の場合のみ `InferenceEngine` が info レベル以上のログを `console.log` に出力する。false の場合、全ログを抑制する。ログ出力はメモリ上に直近 50 行を保持する（Clarification Q3/B）
+- [X] T028 [P] [US2] Add 3 new configuration items to `extensions/shachiku-ai/package.json` — `contributes.configuration.properties` に以下を追加: `shachiku-ai.animationSpeed` (number, 0.5〜2.0, default 1.0), `shachiku-ai.panelSize` (enum: "small"/"medium"/"large", default "small"), `shachiku-ai.debugLogging` (boolean, default false)。既存の `panelVisible`, `characterName` と合わせて計 5 項目にする
+- [X] T029 [P] [US2] Enable `nameGenerator.ts` for first-run default name — `extension.ts` の `activate()` 内で、`context.globalState.get('nameInitialized')` が false の場合のみ `generateName()` を呼び出し、その結果を `shachiku-ai.characterName` のデフォルト値として VS Code 設定に書き込む。`context.globalState.update('nameInitialized', true)` で初期化済みフラグを保存する。既存の手動設定値を上書きしないよう `Inspect first / user value` を確認する
+- [X] T030 [US2] Implement configuration change handler in `panel.ts` — `vscode.workspace.onDidChangeConfiguration` で `shachiku-ai` 設定の変更を検知し、該当するメッセージ（`setAnimationSpeed` / `setPanelSize` / `setCharacterName` / `setDebugLogging`）を WebView に送信する。`e.affectsConfiguration('shachiku-ai.animationSpeed')` 等でフィルタリングする
+- [X] T031 [US2] Implement animation speed control in `canvas.js` — `setAnimationSpeed` メッセージを受信したら `FRAME_DURATION` 定数を speed 値で除算し、アニメーションフレームの切り替え間隔を変更する（1.0 = 150ms/frame, 2.0 = 75ms/frame, 0.5 = 300ms/frame）
+- [X] T032 [US2] Implement panel size switching in `panel.ts` + `canvas.js` — `panel.ts` で `setPanelSize` メッセージ受信時に Canvas の width/height 属性を変更し、CSS クラスを切り替える。サイズ対応表: small=240x160, medium=320x213, large=480x320。`panel.ts` 側では `panel.webview` 再作成は行わず、メッセージのみで制御する
+- [X] T033 [US2] Implement debug logging toggle — `setDebugLogging` が true の場合のみ `InferenceEngine` が info レベル以上のログを `console.log` に出力する。false の場合、全ログを抑制する。ログ出力はメモリ上に直近 50 行を保持する（Clarification Q3/B）
 
 **Checkpoint**: 設定画面で 5 項目全てが表示され、変更が即座にパネルに反映される。コマンドパレットからのトグルが正常動作。全テスト (T026-T027) が PASS する
 
