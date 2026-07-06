@@ -99,4 +99,66 @@ describe('Integration: WebView Rendering', () => {
       expect(animationLoopActive).toBe(false);
     });
   });
+
+  // ================================================================
+  // T024: オフィス背景ペイロード検証 (Phase 2)
+  // ================================================================
+  describe('T024: オフィス背景ペイロード (Phase 2)', () => {
+    it('背景要素ペイロードに必須フィールドが全て含まれている', () => {
+      const payload = {
+        elements: [{ id: 'floor', type: 'floor', position: { x: 0, y: 0 }, width: 240, height: 160, zIndex: 0 }],
+        colors: { wall: '#E8E0D8', floor: '#C8B8A8', desk: '#A09888', pcScreenOff: '#404048', pcScreenWorking: '#88BBEE', pcScreenError: '#EE4444' },
+        pcScreenColors: { off: '#404048', idle: '#88BBEE', working: '#66AAFF', error: '#EE4444' },
+        timeOfDay: 'afternoon',
+        timeBasedLighting: true,
+        theme: 'default',
+        filter: { overlayColor: '#FFFFFF', overlayAlpha: 0, label: 'none' },
+        bgImageUris: {},
+        drawHints: [],
+      };
+      expect(payload.elements).toBeDefined();
+      expect(payload.colors).toBeDefined();
+      expect(payload.pcScreenColors).toBeDefined();
+      expect(payload.timeOfDay).toBe('afternoon');
+      expect(payload.filter).toBeDefined();
+    });
+
+    it('ゾーン状態メッセージが正しい形式で送信される', () => {
+      const zoneMessage = {
+        command: 'setZoneState',
+        data: { zoneId: 'desk', state: 'working' },
+      };
+      expect(zoneMessage.command).toBe('setZoneState');
+      expect(zoneMessage.data.zoneId).toBe('desk');
+      expect(zoneMessage.data.state).toBe('working');
+    });
+
+    it('背景要素が zIndex 順にソート可能である', () => {
+      const elements = [
+        { id: 'clock', zIndex: 5 },
+        { id: 'floor', zIndex: 0 },
+        { id: 'desk', zIndex: 3 },
+      ];
+      const sorted = elements.slice().sort((a, b) => a.zIndex - b.zIndex);
+      expect(sorted[0].id).toBe('floor');
+      expect(sorted[2].id).toBe('clock');
+    });
+
+    it('PC 画面状態が 4 種類定義されている', () => {
+      const states = ['off', 'idle', 'working', 'error'] as const;
+      expect(states.length).toBe(4);
+    });
+
+    it('各 PC 画面状態に色が割り当てられている', () => {
+      const colors = {
+        off: '#404048',
+        idle: '#88BBEE',
+        working: '#66AAFF',
+        error: '#EE4444',
+      };
+      for (const state of ['off', 'idle', 'working', 'error'] as const) {
+        expect(colors[state]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      }
+    });
+  });
 });

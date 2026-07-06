@@ -10,7 +10,10 @@
 </head>
 <body>
   <div id="app" class="size-small">
-    <canvas id="character-canvas" width="240" height="160"></canvas>
+    <div id="canvas-container">
+      <canvas id="background-canvas" width="240" height="160"></canvas>
+      <canvas id="character-canvas" width="240" height="160"></canvas>
+    </div>
     <div id="state-text">起動中…</div>
   </div>
 
@@ -61,6 +64,10 @@
           case 'setPanelSize':
           case 'setDebugLogging':
           case 'setReducedMotion':
+          case 'setOfficeBackground':
+          case 'setTimeBasedLighting':
+          case 'setPcScreenState':
+          case 'setOfficeTheme':
             // These are handled by canvas.js
             break;
 

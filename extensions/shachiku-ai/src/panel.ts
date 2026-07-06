@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { OfficeBackground, detectTimeOfDay } from './officeBackground';
 
 /**
  * PanelManager — WebView パネルのライフサイクル管理
@@ -16,6 +17,9 @@ export class PanelManager implements vscode.Disposable {
   private _context: vscode.ExtensionContext;
   private _reducedMotion: boolean;
 
+  // Phase 2
+  private _officeBackground: OfficeBackground;
+
   // レート制限（FR-305: 1 秒間に 10 回以上のトグル防止）
   private _toggleTimestamps: number[] = [];
   private static readonly MAX_TOGGLES_PER_SECOND = 10;
@@ -31,6 +35,13 @@ export class PanelManager implements vscode.Disposable {
   constructor(context: vscode.ExtensionContext, reducedMotion: boolean = false) {
     this._context = context;
     this._reducedMotion = reducedMotion;
+
+    // Phase 2: OfficeBackground の初期化
+    this._officeBackground = new OfficeBackground({
+      timeOfDay: detectTimeOfDay(),
+      timeBasedLighting: vscode.workspace.getConfiguration('shachiku-ai').get<boolean>('timeBasedLighting', true),
+      theme: vscode.workspace.getConfiguration('shachiku-ai').get<'default' | 'night' | 'retro'>('officeTheme', 'default'),
+    });
 
     // 設定変更の監視
     const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
@@ -182,6 +193,9 @@ export class PanelManager implements vscode.Disposable {
   private _syncAllSettings(): void {
     const config = vscode.workspace.getConfiguration('shachiku-ai');
 
+    // Phase 2: オフィス背景データの送信
+    this._sendOfficeBackground();
+
     // キャラクター名（保存済みの名前を優先）
     const configName = config.get<string>('characterName', '社員');
     const name = this._lastCharacterName !== '社員' ? this._lastCharacterName : configName;
@@ -203,6 +217,14 @@ export class PanelManager implements vscode.Disposable {
     // Reduced motion
     this._sendMessage('setReducedMotion', { enabled: this._reducedMotion });
 
+    // Phase 2: 時間帯演出設定
+    const timeBasedLighting = config.get<boolean>('timeBasedLighting', true);
+    this._sendMessage('setTimeBasedLighting', { enabled: timeBasedLighting });
+
+    // Phase 2: オフィステーマ設定
+    const theme = config.get<string>('officeTheme', 'default');
+    this._sendMessage('setOfficeTheme', { theme });
+
     // 可視性（保存済みの状態を復元）
     this._sendMessage('setVisibility', { visible: this._lastVisibility });
 
@@ -218,6 +240,28 @@ export class PanelManager implements vscode.Disposable {
     } else {
       this._sendMessage('setStateText', { text: '出勤しました' });
     }
+  }
+
+  /**
+   * Phase 2: オフィス背景データを WebView に送信する
+   */
+  private _sendOfficeBackground(): void {
+    const webview = this._panel?.webview;
+    if (!webview) return;
+
+    // bg/ 配下の画像アセット URI を解決
+    const bgImageUris: Record<string, string> = {};
+    const bgAssets = ['window', 'plant'];
+    for (const asset of bgAssets) {
+      const uri = webview.asWebviewUri(
+        vscode.Uri.joinPath(this._context.extensionUri, 'media', 'bg', `${asset}.png`)
+      );
+      bgImageUris[asset] = uri.toString();
+    }
+
+    this._officeBackground.config.bgImageUris = bgImageUris;
+    const payload = this._officeBackground.buildPayload();
+    this._sendMessage('setOfficeBackground', payload);
   }
 
   private _getPanelDimensions(size: string): { width: number; height: number } {
@@ -267,6 +311,25 @@ export class PanelManager implements vscode.Disposable {
       console.log('[社畜AI] Config changed: panelVisible =', visible);
       // panelVisible は次回起動時に反映（現在のパネル状態は即時変更しない）
     }
+
+    // Phase 2: timeBasedLighting
+    if (e.affectsConfiguration('shachiku-ai.timeBasedLighting')) {
+      const enabled = config.get<boolean>('timeBasedLighting', true);
+      this._officeBackground.setTimeBasedLighting(enabled);
+      this._sendMessage('setTimeBasedLighting', { enabled });
+      // 背景再送信
+      this._sendOfficeBackground();
+      console.log('[社畜AI] Config changed: timeBasedLighting =', enabled);
+    }
+
+    // Phase 2: officeTheme
+    if (e.affectsConfiguration('shachiku-ai.officeTheme')) {
+      const theme = config.get<string>('officeTheme', 'default');
+      this._officeBackground.config.theme = theme as 'default' | 'night' | 'retro';
+      this._sendMessage('setOfficeTheme', { theme });
+      this._sendOfficeBackground();
+      console.log('[社畜AI] Config changed: officeTheme =', theme);
+    }
   }
 
   // ================================================================
@@ -289,6 +352,14 @@ export class PanelManager implements vscode.Disposable {
       vscode.Uri.joinPath(this._context.extensionUri, 'media', 'sprites', 'shachiku-employee-spritesheet.png')
     );
 
+    // Phase 2: bg/ 配下の画像 URI を解決
+    const bgWindowUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._context.extensionUri, 'media', 'bg', 'window.png')
+    );
+    const bgPlantUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._context.extensionUri, 'media', 'bg', 'plant.png')
+    );
+
     return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -301,11 +372,18 @@ export class PanelManager implements vscode.Disposable {
 </head>
 <body>
   <div id="app" class="size-small">
-    <canvas id="character-canvas" width="240" height="160"></canvas>
+    <div id="canvas-container">
+      <canvas id="background-canvas" width="240" height="160"></canvas>
+      <canvas id="character-canvas" width="240" height="160"></canvas>
+    </div>
     <div id="state-text">起動中…</div>
   </div>
   <script>
     window.__spritesheetUri = "${spritesheetUri}";
+    window.__bgUris = {
+      window: "${bgWindowUri}",
+      plant: "${bgPlantUri}"
+    };
   </script>
   <script>
     (function () {

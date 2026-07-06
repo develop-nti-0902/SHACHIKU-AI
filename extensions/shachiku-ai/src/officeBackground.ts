@@ -12,6 +12,8 @@
 
 /** 背景要素の種別 */
 export type ElementType =
+  | 'floor'
+  | 'wall'
   | 'window'
   | 'desk'
   | 'pc'
@@ -21,6 +23,9 @@ export type ElementType =
   | 'water_cooler'
   | 'clock'
   | 'light';
+
+/** PC 画面の表示状態 */
+export type PcScreenState = 'off' | 'idle' | 'working' | 'error';
 
 /** 背景構成要素 */
 export interface OfficeElement {
@@ -65,15 +70,38 @@ export interface ColorPalette {
   pcScreenError: string;
 }
 
+/** PC 画面状態ごとの色定義 */
+export interface PcScreenColors {
+  off: string;
+  idle: string;
+  working: string;
+  error: string;
+}
+
+/** 要素描画ヒント — canvas.js がプログラム描画に使用する */
+export interface ElementDrawHint {
+  type: ElementType;
+  /** 塗りつぶし色 (CSS色指定) */
+  fillColor?: string;
+  /** 枠線色 */
+  strokeColor?: string;
+  /** 角丸半径 */
+  borderRadius?: number;
+  /** サブ要素の描画指示 */
+  subElements?: { offsetX: number; offsetY: number; width: number; height: number; color: string }[];
+}
+
 /** WebView へ送信する背景定義メッセージデータ */
 export interface OfficeBackgroundPayload {
   elements: OfficeElement[];
   colors: ColorPalette;
+  pcScreenColors: PcScreenColors;
   timeOfDay: TimeOfDay;
   timeBasedLighting: boolean;
   theme: OfficeTheme;
   filter: TimeOfDayFilter;
   bgImageUris: Record<string, string>;
+  drawHints: ElementDrawHint[];
 }
 
 // === Constants ===
@@ -96,20 +124,48 @@ export const DEFAULT_COLORS: ColorPalette = {
   pcScreenError: '#EE4444',
 };
 
+/** PC 画面状態ごとの色 (PcScreenState → 色) */
+export const PC_SCREEN_COLORS: PcScreenColors = {
+  off: '#404048',
+  idle: '#88BBEE',
+  working: '#66AAFF',
+  error: '#EE4444',
+};
+
+/** 要素描画ヒント定義 */
+export const ELEMENT_DRAW_HINTS: ElementDrawHint[] = [
+  { type: 'floor', fillColor: '#C8B8A8' },
+  { type: 'wall', fillColor: '#E8E0D8' },
+  { type: 'window', fillColor: '#B8D8F0', strokeColor: '#8A7A6A', borderRadius: 2 },
+  { type: 'desk', fillColor: '#A09888', strokeColor: '#887868', borderRadius: 1 },
+  {
+    type: 'pc', fillColor: '#606068', strokeColor: '#404048', borderRadius: 1,
+    subElements: [
+      { offsetX: 2, offsetY: 2, width: 26, height: 18, color: '#404048' }, // screen
+    ],
+  },
+  { type: 'documents', fillColor: '#F0F0E8', strokeColor: '#A0A098', borderRadius: 0 },
+  { type: 'coffee_cup', fillColor: '#E8E8E8', strokeColor: '#888888', borderRadius: 2 },
+  { type: 'plant', fillColor: '#4A8A3A' },
+  { type: 'water_cooler', fillColor: '#B0C8E8', strokeColor: '#8090B0', borderRadius: 2 },
+  { type: 'clock', fillColor: '#F8F8F0', strokeColor: '#888888', borderRadius: 8 },
+  { type: 'light', fillColor: '#FFFFCC' },
+];
+
 /** デフォルト背景要素定義 */
 export const DEFAULT_ELEMENTS: OfficeElement[] = [
-  { id: 'floor',        type: 'desk',        position: { x: 0, y: 100 }, width: 240, height: 60,  zIndex: 0 },
-  { id: 'wall',         type: 'desk',        position: { x: 0, y: 0 },   width: 240, height: 100, zIndex: 1 },
-  { id: 'window',       type: 'window',      position: { x: 20, y: 20 },  width: 48,  height: 48,  zIndex: 2 },
-  { id: 'entrance',     type: 'desk',        position: { x: 0, y: 60 },  width: 16,  height: 50,  zIndex: 2 },
-  { id: 'exit',         type: 'desk',        position: { x: 224, y: 60 }, width: 16,  height: 50,  zIndex: 2 },
-  { id: 'desk',         type: 'desk',        position: { x: 60, y: 80 },  width: 80,  height: 30,  zIndex: 3 },
+  { id: 'floor',        type: 'floor',        position: { x: 0, y: 100 }, width: 240, height: 60,  zIndex: 0 },
+  { id: 'wall',         type: 'wall',         position: { x: 0, y: 0 },   width: 240, height: 100, zIndex: 1 },
+  { id: 'window',       type: 'window',       position: { x: 20, y: 20 },  width: 48,  height: 48,  zIndex: 2 },
+  { id: 'entrance',     type: 'wall',         position: { x: 0, y: 60 },  width: 16,  height: 50,  zIndex: 2 },
+  { id: 'exit',         type: 'wall',         position: { x: 224, y: 60 }, width: 16,  height: 50,  zIndex: 2 },
+  { id: 'desk',         type: 'desk',         position: { x: 60, y: 80 },  width: 80,  height: 30,  zIndex: 3 },
   { id: 'water_cooler', type: 'water_cooler', position: { x: 175, y: 70 }, width: 20,  height: 40,  zIndex: 3 },
-  { id: 'plant',        type: 'plant',       position: { x: 210, y: 75 }, width: 20,  height: 35,  zIndex: 3 },
-  { id: 'pc',           type: 'pc',          position: { x: 70, y: 55 },  width: 30,  height: 28,  zIndex: 4 },
-  { id: 'documents',    type: 'documents',   position: { x: 110, y: 82 }, width: 16,  height: 20,  zIndex: 4 },
-  { id: 'coffee_cup',   type: 'coffee_cup',  position: { x: 130, y: 88 }, width: 8,   height: 10,  zIndex: 5 },
-  { id: 'clock',        type: 'clock',       position: { x: 115, y: 12 }, width: 16,  height: 16,  zIndex: 5 },
+  { id: 'plant',        type: 'plant',        position: { x: 210, y: 75 }, width: 20,  height: 35,  zIndex: 3 },
+  { id: 'pc',           type: 'pc',           position: { x: 70, y: 55 },  width: 30,  height: 28,  zIndex: 4 },
+  { id: 'documents',    type: 'documents',    position: { x: 110, y: 82 }, width: 16,  height: 20,  zIndex: 4 },
+  { id: 'coffee_cup',   type: 'coffee_cup',   position: { x: 130, y: 88 }, width: 8,   height: 10,  zIndex: 5 },
+  { id: 'clock',        type: 'clock',        position: { x: 115, y: 12 }, width: 16,  height: 16,  zIndex: 5 },
 ];
 
 // === Utilities ===
@@ -140,11 +196,13 @@ export function buildBackgroundPayload(
   return {
     elements: DEFAULT_ELEMENTS,
     colors: DEFAULT_COLORS,
+    pcScreenColors: PC_SCREEN_COLORS,
     timeOfDay: config.timeOfDay,
     timeBasedLighting: config.timeBasedLighting,
     theme: config.theme,
     filter,
     bgImageUris: config.bgImageUris,
+    drawHints: ELEMENT_DRAW_HINTS,
   };
 }
 

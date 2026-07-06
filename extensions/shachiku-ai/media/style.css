@@ -25,8 +25,30 @@ html, body {
   justify-content: center;
 }
 
+/* Phase 2: 2 層 Canvas コンテナ */
+#canvas-container {
+  position: relative;
+  width: 240px;
+  height: 160px;
+}
+
+#background-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;  /* クリックはキャラクターキャンバスへ */
+}
+
 #character-canvas {
-  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   cursor: pointer;
@@ -53,17 +75,17 @@ html, body {
    large: 480×320
    ================================================================ */
 
-#app.size-small #character-canvas {
+#app.size-small #canvas-container {
   width: 240px;
   height: 160px;
 }
 
-#app.size-medium #character-canvas {
+#app.size-medium #canvas-container {
   width: 320px;
   height: 213px;
 }
 
-#app.size-large #character-canvas {
+#app.size-large #canvas-container {
   width: 480px;
   height: 320px;
 }

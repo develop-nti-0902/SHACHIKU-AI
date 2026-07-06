@@ -81,18 +81,18 @@ extensions/shachiku-ai/
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Implement `OfficeBackground` class with element definitions (floor, wall, window, desk, PC, documents, coffee_cup, water_cooler, entrance, exit, plant, clock) and draw methods in `extensions/shachiku-ai/src/officeBackground.ts`
-- [ ] T014 [P] [US1] Implement Canvas 2D programmatic drawing for basic elements (desk, PC, documents, coffee cup, water cooler, entrance/exit doors, floor, walls, clock) with pixel-art style in `extensions/shachiku-ai/src/officeBackground.ts`
-- [ ] T015 [P] [US1] Implement `ZoneManager` class with zone definitions (`desk`, `break_area`, `entrance`, `exit`), coordinate system, and `AnimationState` → `ZoneId` mapping in `extensions/shachiku-ai/src/zoneManager.ts`
-- [ ] T016 [US1] Refactor `canvas.js` to 2-layer Canvas rendering (background layer + character layer) with dirty flag management for background redraw optimization in `extensions/shachiku-ai/media/canvas.js`
-- [ ] T017 [US1] Implement employee zone movement animation (linear interpolation Lerp + walking motion) triggered by state transitions in `extensions/shachiku-ai/media/canvas.js`
-- [ ] T018 [US1] Implement time-of-day detection (`morning`/`afternoon`/`evening`/`night`) and HSL-based color filter overlay for programmatic elements in `extensions/shachiku-ai/src/officeBackground.ts`
-- [ ] T019 [US1] Implement PC screen state-linked effects (editor glow pulse for `working`, red blink for `error`, normal for `idle`) in `extensions/shachiku-ai/media/canvas.js`
-- [ ] T020 [US1] Integrate `OfficeBackground` and `ZoneManager` into `panel.ts` — add zone state to messages, background settings sync, and `webview.asWebviewUri()` resolution for `media/bg/` assets in `extensions/shachiku-ai/src/panel.ts`
-- [ ] T021 [US1] Add `shachiku-ai.timeBasedLighting` and `shachiku-ai.officeTheme` settings read/write in panel with immediate WebView reflection in `extensions/shachiku-ai/src/panel.ts`
-- [ ] T022 [P] [US1] Write `ZoneManager` unit tests (zone definitions, coordinate validation, `AnimationState`→`ZoneId` mapping, edge cases) in `extensions/shachiku-ai/tests/unit/zoneManager.test.ts`
-- [ ] T023 [P] [US1] Write `OfficeBackground` unit tests (element definitions, dirty flag, time-of-day filter, color palette correctness) in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
-- [ ] T024 [US1] Write office background integration test (Canvas rendering validation in WebView, zone state messages) in `extensions/shachiku-ai/tests/integration/webViewRendering.test.ts`
+- [X] T013 [P] [US1] Implement `OfficeBackground` class with element definitions (floor, wall, window, desk, PC, documents, coffee_cup, water_cooler, entrance, exit, plant, clock) and draw methods in `extensions/shachiku-ai/src/officeBackground.ts`
+- [X] T014 [P] [US1] Implement Canvas 2D programmatic drawing for basic elements (desk, PC, documents, coffee cup, water cooler, entrance/exit doors, floor, walls, clock) with pixel-art style in `extensions/shachiku-ai/src/officeBackground.ts`
+- [X] T015 [P] [US1] Implement `ZoneManager` class with zone definitions (`desk`, `break_area`, `entrance`, `exit`), coordinate system, and `AnimationState` → `ZoneId` mapping in `extensions/shachiku-ai/src/zoneManager.ts`
+- [X] T016 [US1] Refactor `canvas.js` to 2-layer Canvas rendering (background layer + character layer) with dirty flag management for background redraw optimization in `extensions/shachiku-ai/media/canvas.js`
+- [X] T017 [US1] Implement employee zone movement animation (linear interpolation Lerp + walking motion) triggered by state transitions in `extensions/shachiku-ai/media/canvas.js`
+- [X] T018 [US1] Implement time-of-day detection (`morning`/`afternoon`/`evening`/`night`) and HSL-based color filter overlay for programmatic elements in `extensions/shachiku-ai/src/officeBackground.ts`
+- [X] T019 [US1] Implement PC screen state-linked effects (editor glow pulse for `working`, red blink for `error`, normal for `idle`) in `extensions/shachiku-ai/media/canvas.js`
+- [X] T020 [US1] Integrate `OfficeBackground` and `ZoneManager` into `panel.ts` — add zone state to messages, background settings sync, and `webview.asWebviewUri()` resolution for `media/bg/` assets in `extensions/shachiku-ai/src/panel.ts`
+- [X] T021 [US1] Add `shachiku-ai.timeBasedLighting` and `shachiku-ai.officeTheme` settings read/write in panel with immediate WebView reflection in `extensions/shachiku-ai/src/panel.ts`
+- [X] T022 [P] [US1] Write `ZoneManager` unit tests (zone definitions, coordinate validation, `AnimationState`→`ZoneId` mapping, edge cases) in `extensions/shachiku-ai/tests/unit/zoneManager.test.ts`
+- [X] T023 [P] [US1] Write `OfficeBackground` unit tests (element definitions, dirty flag, time-of-day filter, color palette correctness) in `extensions/shachiku-ai/tests/unit/officeBackground.test.ts`
+- [X] T024 [US1] Write office background integration test (Canvas rendering validation in WebView, zone state messages) in `extensions/shachiku-ai/tests/integration/webViewRendering.test.ts`
 
 **Checkpoint**: US1 fully functional — office background renders, zone movement animates, time-of-day lighting works, settings toggle works
 
