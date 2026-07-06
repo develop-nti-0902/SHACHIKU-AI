@@ -2,36 +2,33 @@
   ============================================================================
   Sync Impact Report — Constitution v1.0.0
   ============================================================================
-  Version change: template (unversioned) → 1.0.0
-  This is the initial constitution definition for the SHACHIKU-AI (社畜AI)
-  project, transitioning from the generic speckit template to a project-specific
-  governance document.
+  Version change: 1.0.0 → 1.1.0
+  This amendment incorporates lessons learned from the Phase 1 MVP
+  integration incident (2026-07-06), adding WebView resource path rules,
+  periodic timer testing requirements, design review checklist, and
+  Lessons Learned referencing obligation.
 
-  Principles:
-    - I.   プロジェクトアイデンティティ (NEW)
-    - II.  技術的非交渉事項 (NEW)
-    - III. アーキテクチャ原則 (NEW)
-    - IV.  設計・UX 原則 (NEW)
-    - V.   テスト品質保証（最優先事項）(NEW)
+  Principles modified:
+    - II.  技術的非交渉事項: WebView リソースパスルール + パネルライフサイクル追加
+    - V.   テスト品質保証: 統合テスト詳細化 + 定期処理テスト + 初期状態通知追加
 
   Added sections:
-    - プロセスルール（開発フロー）
-    - プライバシーと倫理
-    - ガバナンス
+    - プロセスルール > 設計レビューチェックリスト
+    - プロセスルール > Lessons Learned の参照義務
 
   Removed sections: なし
 
   Templates requiring updates:
     - .specify/templates/plan-template.md — ✅ 更新不要
-      （Constitution Check セクションは汎用的）
+      （Constitution Check セクションは汎用的で影響なし）
     - .specify/templates/spec-template.md — ✅ 更新不要
     - .specify/templates/tasks-template.md — ✅ 更新不要
+      （テストタスク種別には既に反映済み）
     - .specify/templates/checklist-template.md — ✅ 更新不要
     - .specify/templates/constitution-template.md — ✅ 更新不要
-      （本ファイルはテンプレートの具現化であり、テンプレート自体は維持）
 
   Follow-up TODOs:
-    - なし（全プレースホルダーを解決済み）
+    - なし
   ============================================================================
 -->
 
@@ -70,6 +67,17 @@ AI 開発という行為そのものをエンターテインメントに変換�
   フレームレート 60fps を目標とし、ユーザーの開発体験を損なわない。
 - **`retainContextWhenHidden: true` の維持**:
   パネル非表示→再表示時の状態消失を防ぐ。
+- **WebView リソースパスの `asWebviewUri()` 必須**:
+  拡張機能内の全リソース URI は例外なく
+  `webview.asWebviewUri()` で解決しなければならない。
+  WebView 内 JavaScript へのリソースパス注入は
+  `window.__xxxUri` 形式で行い、相対パス・ハードコードを
+  禁止する。
+- **パネルライフサイクルの明示的設計**:
+  `retainContextWhenHidden: true` に依存せず、
+  パネル破棄→再作成のシナリオを常に想定した設計とする。
+  初回表示と再表示を区別する仕組み（`_firstShow` 相当）を
+  必ず設け、`ready` メッセージを待ってから初期化を開始する。
 
 ### III. アーキテクチャ原則
 
@@ -119,6 +127,11 @@ AI 開発という行為そのものをエンターテインメントに変換�
   (1) **単体テスト**: 個々の関数・クラスのロジックを網羅する。
   (2) **統合テスト**: Extension Host と WebView 間の
   メッセージパッシング・状態連動の正しさを検証する。
+  統合テストは以下を必ず含める:
+  - WebView リソースパスが `webview.asWebviewUri()` で
+    解決されること
+  - パネルの hide → show ライフサイクルで状態が復元されること
+  - `ready` メッセージ待ちシーケンスが正しく動作すること
   (3) **E2E テスト**: VS Code Extension Development Host 上で
   実際の UI 表示・アニメーション・コマンド動作を確認する。
 - **「実際に動くこと」が最高の価値基準**:
@@ -132,6 +145,26 @@ AI 開発という行為そのものをエンターテインメントに変換�
 - **Test-Driven Debugging**:
   バグ発見時は、修正前に再現テストを先に書く。
   再発防止のためのテストを必ず追加する。
+- **定期処理とリソース解放のテスト**:
+  `setInterval` / `setTimeout` を用いる全コンポーネントは
+  以下をテストしなければならない:
+  (a) 起動時に定期処理が開始されること
+  (b) `dispose()` / `deactivate()` で定期処理が確実に
+      解放されること
+  (c) 定期処理の初回発火を待たずに初期状態が通知されること
+  (d) 二重 `dispose()` がエラーなく動作すること
+- **初期状態通知の義務付け**:
+  すべての Observer/EventEmitter パターンを使用する
+  コンポーネントは、購読直後に現在の状態を通知しなければ
+  ならない。状態通知は必ず一元化されたメソッド
+  （`_notifyState()` 相当）を通すこと。
+- **WebView 結合テストの整備**:
+  `tests/integration/` 配下に以下を含める:
+  - WebView HTML が正しくレンダリングされるかの検証
+  - `window.__xxxUri` が正しく注入されるかの検証
+  - hide → show ライフサイクルで状態復元の検証
+  - `@vscode/test-electron` を用いた Extension Host 上での
+    テストを必須とする
 
 ## プロセスルール（開発フロー）
 
@@ -151,6 +184,25 @@ AI 開発という行為そのものをエンターテインメントに変換�
   Constitution Check を実施する。Phase N 開始前と
   Phase N 設計後に Gate を設け、憲章違反がないことを確認してから
   次フェーズに進める。
+
+### 設計レビューチェックリスト
+
+全 Pull Request は以下を確認しなければならない:
+
+- WebView 内のリソースパスは `asWebviewUri()` 経由か？
+- 新規 `setInterval` / `setTimeout` に `dispose` での
+  解放処理があるか？
+- コールバックの発火条件に初期状態の考慮があるか？
+- パネルライフサイクル（破棄→再作成）の考慮があるか？
+- 該当する Lessons Learned
+  （`docs/SPECIFICATION.md §11`）が参照されているか？
+
+### Lessons Learned の参照義務
+
+新規フェーズ開始時および重要な設計判断時には、
+`docs/SPECIFICATION.md §11. 開発教訓 (Lessons Learned)` を
+参照し、過去のインシデントと同種のミスを犯していないことを
+確認しなければならない。
 
 ### リポジトリ構造
 
@@ -212,4 +264,4 @@ Constitution のバージョンは Semantic Versioning に従う。
 - Phase 移行時の Constitution Check では、
   該当 Phase の設計成果物が憲章に反していないことを確認する。
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-06 | **Last Amended**: 2026-07-06
+**Version**: 1.1.0 | **Ratified**: 2026-07-06 | **Last Amended**: 2026-07-06

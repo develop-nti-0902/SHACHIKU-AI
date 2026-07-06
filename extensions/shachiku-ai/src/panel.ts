@@ -26,6 +26,7 @@ export class PanelManager implements vscode.Disposable {
   private _lastStateText: string = '';
   private _lastCharacterName: string = '社員';
   private _lastVisibility: boolean = true;
+  private _firstShow: boolean = true;
 
   constructor(context: vscode.ExtensionContext, reducedMotion: boolean = false) {
     this._context = context;
@@ -207,9 +208,9 @@ export class PanelManager implements vscode.Disposable {
 
     // T041: 保存済みアニメーション状態の復元
     // 初回表示時は commuting_in、再表示時は保存状態を使用
-    const animState = this._lastAnimationState === 'commuting_in' ? 'commuting_in'
-      : this._lastAnimationState;
+    const animState = this._firstShow ? 'commuting_in' : this._lastAnimationState;
     this._sendMessage('setAnimationState', { state: animState });
+    this._firstShow = false;
 
     // 状態テキスト
     if (this._lastStateText) {
@@ -284,6 +285,9 @@ export class PanelManager implements vscode.Disposable {
     const canvasUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this._context.extensionUri, 'media', 'canvas.js')
     );
+    const spritesheetUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._context.extensionUri, 'media', 'sprites', 'shachiku-employee-spritesheet.png')
+    );
 
     return `<!DOCTYPE html>
 <html lang="ja">
@@ -300,6 +304,21 @@ export class PanelManager implements vscode.Disposable {
     <canvas id="character-canvas" width="240" height="160"></canvas>
     <div id="state-text">起動中…</div>
   </div>
+  <script>
+    window.__spritesheetUri = "${spritesheetUri}";
+  </script>
+  <script>
+    (function () {
+      var api = acquireVsCodeApi();
+      document.addEventListener('DOMContentLoaded', function () {
+        api.postMessage({ command: 'ready' });
+      });
+      document.getElementById('character-canvas').addEventListener('click', function (e) {
+        var rect = this.getBoundingClientRect();
+        api.postMessage({ command: 'characterClicked', data: { button: 'left', position: { x: e.clientX - rect.left, y: e.clientY - rect.top } } });
+      });
+    })();
+  </script>
   <script src="${canvasUri}"></script>
 </body>
 </html>`;

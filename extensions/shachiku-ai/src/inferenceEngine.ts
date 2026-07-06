@@ -61,6 +61,7 @@ export class InferenceEngine implements vscode.Disposable {
   private static readonly IDLE_TIMEOUT_MS = 600_000; // 10 minutes
   private static readonly WORKING_COFFEE_BREAK_MS = 30_000; // 30 seconds
   private static readonly WORKING_OVERTIME_MS = 120_000; // 2 minutes
+  private static readonly ESTIMATE_INTERVAL_MS = 2_000; // 2 seconds periodic estimation
 
   // Copilot 利用可否（T038: フォールバック制御用）
   private _copilotAvailable: boolean = false;
@@ -70,6 +71,12 @@ export class InferenceEngine implements vscode.Disposable {
   private _overtimeInserted: boolean = false;
   private _idleTimerStart: number = Date.now();
   private _workingTimerStart: number = 0;
+
+  // 定期推定タイマー
+  private _estimationTimer: ReturnType<typeof setInterval> | null = null;
+
+  // 初期状態通知済みフラグ
+  private _initialStateNotified: boolean = false;
 
   constructor() {
     this._state = {
@@ -97,7 +104,20 @@ export class InferenceEngine implements vscode.Disposable {
     this._initTaskStateMonitor();
     this._initChatParticipantMonitor();
 
+    // 定期推定タイマーを開始（2秒ごとに状態を再評価）
+    this._estimationTimer = setInterval(() => {
+      this.estimate();
+    }, InferenceEngine.ESTIMATE_INTERVAL_MS);
+
     console.log('[InferenceEngine] Initialized. Active monitors:', this._state.activeMonitors);
+
+    // 初期状態を通知（全モニター初期化・コールバック登録後に一度発火）
+    // 初期状態は idle (confidence 1.0) で確定
+    this._state.estimatedStatus = 'idle';
+    this._state.confidence = 1.0;
+    this._state.lastTransitionTime = Date.now();
+    this._initialStateNotified = false;
+    this._notifyState();
   }
 
   /**
@@ -137,8 +157,14 @@ export class InferenceEngine implements vscode.Disposable {
       if (idleDuration > InferenceEngine.IDLE_TIMEOUT_MS) {
         // 10 分以上 idle → commuting_out (T025)
         this._transitionTo('idle', 0.9); // idle 継続を通知
+      } else if (this._state.estimatedStatus !== 'idle') {
+        // バッファが空で、現在 idle でなければ idle に遷移
+        this._transitionTo('idle', 0.7);
       }
-      // バッファが空なら、特に状態変化なし
+      // バッファが空でも、未通知の初期状態があれば通知
+      if (!this._initialStateNotified) {
+        this._notifyState();
+      }
       return;
     }
 
@@ -266,6 +292,13 @@ export class InferenceEngine implements vscode.Disposable {
    */
   dispose(): void {
     this._log('info', 'Disposing InferenceEngine...');
+
+    // 定期推定タイマーを停止
+    if (this._estimationTimer) {
+      clearInterval(this._estimationTimer);
+      this._estimationTimer = null;
+    }
+
     this._disposables.forEach(d => d.dispose());
     this._disposables = [];
     this._editBuffer = [];
@@ -289,13 +322,7 @@ export class InferenceEngine implements vscode.Disposable {
     this._log('info', `Transition: ${previousStatus} → ${newStatus} (confidence: ${confidence.toFixed(2)})`);
 
     if (confidence >= InferenceEngine.CONFIDENCE_THRESHOLD) {
-      for (const cb of this._onStateChangeCallbacks) {
-        try {
-          cb(this.getState());
-        } catch (err) {
-          this._log('error', `onStateChange callback error: ${String(err)}`);
-        }
-      }
+      this._notifyState();
     }
   }
 
@@ -486,6 +513,34 @@ export class InferenceEngine implements vscode.Disposable {
       case 'error':
         console.error(`${prefix} ${message}`);
         break;
+    }
+  }
+
+  /**
+   * 現在の状態を全コールバックに通知する
+   * `_initialStateNotified` フラグで初回のみ強制通知、以降は confidence >= 0.6 の場合のみ通知
+   */
+  private _notifyState(): void {
+    if (!this._initialStateNotified) {
+      // 初回は強制的に全コールバックに通知
+      this._initialStateNotified = true;
+      this._log('info', `Initial state notification: ${this._state.estimatedStatus} (confidence: ${this._state.confidence.toFixed(2)})`);
+      for (const cb of this._onStateChangeCallbacks) {
+        try {
+          cb(this.getState());
+        } catch (err) {
+          this._log('error', `onStateChange callback error: ${String(err)}`);
+        }
+      }
+    } else if (this._state.confidence >= InferenceEngine.CONFIDENCE_THRESHOLD) {
+      // 通常時は confidence 閾値以上の場合のみ通知
+      for (const cb of this._onStateChangeCallbacks) {
+        try {
+          cb(this.getState());
+        } catch (err) {
+          this._log('error', `onStateChange callback error: ${String(err)}`);
+        }
+      }
     }
   }
 }

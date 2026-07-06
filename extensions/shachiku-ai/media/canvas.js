@@ -136,8 +136,8 @@
         startAnimationLoop();
       }
     };
-    // Try to load spritesheet from media/sprites/
-    img.src = 'sprites/shachiku-employee-spritesheet.png';
+    // Use URI injected by extension (panel.ts) or fall back to relative path
+    img.src = window.__spritesheetUri || 'sprites/shachiku-employee-spritesheet.png';
   }
 
   // ============================================================
@@ -150,8 +150,6 @@
 
     if (useSpritesheet && spritesheetImage) {
       drawSpritesheetFrame();
-    } else {
-      drawProgrammaticFrame();
     }
   }
 
@@ -168,16 +166,8 @@
     ctx.drawImage(spritesheetImage, srcX, srcY, FRAME_W, FRAME_H, destX, destY, FRAME_W, FRAME_H);
   }
 
-  function drawProgrammaticFrame() {
-    // Phase 0 のプログラム描画をフォールバックとして使用
-    // Phase 2 で削除予定
-    if (typeof drawProgrammaticCharacter === 'function') {
-      drawProgrammaticCharacter();
-    }
-  }
-
-  // ============================================================
-  // アニメーションループ
+// ============================================================
+// アニメーションループ
   // ============================================================
   function animationLoop(timestamp) {
     if (reducedMotion) {

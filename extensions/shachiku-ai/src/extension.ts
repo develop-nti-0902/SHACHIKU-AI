@@ -123,6 +123,11 @@ export function activate(context: vscode.ExtensionContext): void {
   const visible = vscode.workspace.getConfiguration('shachiku-ai').get<boolean>('panelVisible', true);
   if (visible) {
     panelManager.show();
+    // Send initial animation state: commuting_in → (auto-return to idle after 1500ms)
+    setTimeout(() => {
+      panelManager?.postMessage('setAnimationState', { state: 'commuting_in' });
+      panelManager?.postMessage('setStateText', { text: '出勤しました' });
+    }, 300);
   }
 
   context.subscriptions.push({ dispose: () => deactivate() });

@@ -236,3 +236,27 @@ Phase 1 の MVP は **全 3 User Story の完了** で成立する。ただし�
 | **US1** | Copilot Chat でタスク依頼 → 社員が「出勤→作業→完了→退勤」のアニメーションを自動再生。エラー時エラーアニメーション |
 | **US2** | 設定画面の 5 項目が表示され変更が即時反映。コマンドトグルが正常動作。社員名が初回起動時にランダム生成される |
 | **US3** | Copilot 無効環境でエラーなく起動。reduced motion でアニメーション停止。トグル連打でレート制限。deactivate() で全リソース解放 |
+
+---
+
+## Phase 7: Convergence（実装完了確認と残作業補完）
+
+**目的**: Phase 1 実装完了後に発見されたギャップ（統合テスト未実装・カバレッジ不足・ドキュメント不整合・デッドコード）を解消し、Constitution・Spec・DoD の全要件を満たす。
+
+**トリガー**: Phase 1 MVP コード修正（Spritesheet URI, 定期推定, パネルライフサイクル, dispose 解放）後の収束確認にて、4 件の未達項目を検出。
+
+### Constitution 準拠確認
+
+| 原則 | 評価 | 根拠 |
+|------|------|------|
+| I. プロジェクトアイデンティティ | ✅ 問題なし | 修正後も「AI状態連動×エンタメ」のコア不変 |
+| II. 技術的非交渉事項 | ✅ 問題なし | `asWebviewUri()` 必須化・パネルライフサイクル明示化の修正済み。Constitution にも反映済み (v1.1.0) |
+| III. アーキテクチャ原則 | ✅ 問題なし | メッセージパッシング・疎結合を維持 |
+| IV. 設計・UX 原則 | ✅ 問題なし | reducedMotion 対応・ユーザーコントロール維持 |
+| V. テスト品質保証 | ⚠️ F1/F2 未達 | 統合テスト未実装 (CRITICAL)・`inferenceEngine.ts` カバレッジ不足 (HIGH) |
+
+- [X] T054 **CRITICAL** Create integration test for Extension ↔ WebView message protocol — `tests/integration/messageProtocol.test.ts` を作成。`setAnimationState` メッセージ送信→WebView 応答確認、`characterClicked` 受信→`react_click` 発行、hide→show ライフサイクルでの状態復元を `@vscode/test-electron` で検証する。Constitution V (3層テスト必須) 違反解消のため最優先（per Constitution V, SC-109, DoD-007 — missing）
+- [X] T055 Create integration test for edge cases — `tests/integration/edgeCases.test.ts` を作成。パネル dispose→recreate ライフサイクル、トグル連打時のレート制限動作、`deactivate()` 後のリソース解放確認、`ready` メッセージ待ちシーケンスを `@vscode/test-electron` で検証する（per SC-109, DoD-007 — missing）
+- [X] T056 Raise `inferenceEngine.ts` line coverage to 70%+ — `_notifyState()`, `_initialStateNotified` フラグ, 定期推定タイマーの start/stop, 二重 `dispose()` 安全性, アイドル→idle 遷移パスに対するテストを `tests/unit/inferenceEngine.test.ts` に追加する。現在 68.49% → 70% 以上を目標とする（per SC-109 — partial）
+- [X] T057 Fix SPECIFICATION.md version inconsistency — L228 ロードマップの Phase 1 ステータスを「🔄 進行中」から「✅ 完了 (2026-07-06)」に修正し、L3 のバージョン表記と整合させる。併せて Section 8 末尾の Phase 1 設計要点に、今回の修正（定期推定・初回通知・パネルライフサイクル）の反映日を追記する（per T044 — partial）
+- [X] T058 Remove remaining programmatic drawing fallback from `canvas.js` — `drawProgrammaticFrame()` 関数とその呼び出し（`drawCurrentFrame()` 内の条件分岐）を削除する。呼び出し先 `drawProgrammaticCharacter` は既に T042 で削除済みのため、この関数はデッドコードである。Spritesheet 描画パスのみを残す（per T042 — partial）
