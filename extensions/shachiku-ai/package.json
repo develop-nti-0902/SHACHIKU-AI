@@ -16,7 +16,8 @@
     "Other"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onChatParticipant:shachiku-ai.monitor"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -92,6 +93,14 @@
         }
       }
     },
+    "chatParticipants": [
+      {
+        "id": "shachiku-ai.monitor",
+        "name": "shachiku-ai.monitor",
+        "description": "社畜AIのステータス監視と通知",
+        "isSticky": true
+      }
+    ],
     "views": {
       "explorer": [
         {

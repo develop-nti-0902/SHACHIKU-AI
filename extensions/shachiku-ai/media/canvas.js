@@ -627,6 +627,7 @@
   // ============================================================
   // メッセージハンドラ
   // ============================================================
+  /** @param {MessageEvent['data'] | { command: string, data?: any }} message */
   function handleMessage(message) {
     var command = message.command;
     var data = message.data;
@@ -757,6 +758,7 @@
     loadBgImages();
 
     window.addEventListener('message', function (event) { handleMessage(event.data); });
+    window.handleMessage = handleMessage;
 
     log('info', 'Canvas engine initialized (Phase 2)');
   }

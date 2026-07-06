@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社畜AI — プレビュー (Phase 2)</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      font-family: sans-serif;
+      color: #ccc;
+    }
+    h1 { font-size: 18px; margin-bottom: 8px; color: #88bbee; }
+    .subtitle { font-size: 12px; color: #888; margin-bottom: 16px; }
+    #app { position: relative; border: 2px solid #444; border-radius: 8px; overflow: hidden; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; max-width: 480px;
+      justify-content: center;
+    }
+    .toolbar button {
+      background: #333; color: #ddd; border: 1px solid #555;
+      padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;
+    }
+    .toolbar button:hover { background: #444; }
+    .toolbar button.active { background: #2a6d2a; border-color: #4a9a4a; }
+    .toolbar .group-label {
+      width: 100%; font-size: 11px; color: #888; text-align: center;
+      margin-top: 4px; border-top: 1px solid #333; padding-top: 4px;
+    }
+    .info {
+      margin-top: 12px; font-size: 12px; color: #888;
+      text-align: center; max-width: 480px;
+    }
+    .info span { color: #aaddaa; }
+    .time-display {
+      margin-top: 8px; font-size: 13px; color: #aaddaa;
+      background: #222; padding: 4px 16px; border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏢 社畜AI オフィス — Phase 2 プレビュー</h1>
+  <div class="subtitle">実際の拡張機能と同じ描画エンジンを使用しています</div>
+
+  <div id="app" class="size-medium">
+    <div id="canvas-container">
+      <canvas id="background-canvas" width="320" height="213"></canvas>
+      <canvas id="character-canvas" width="320" height="213"></canvas>
+    </div>
+    <div id="state-text">起動中…</div>
+  </div>
+
+  <div id="current-time" class="time-display">⏰ 時間帯: --</div>
+
+  <div class="toolbar">
+    <div class="group-label">🧑 アニメーション状態</div>
+    <button onclick="sendState('commuting_in')">🚶 出勤</button>
+    <button onclick="sendState('idle')">💤 待機</button>
+    <button onclick="sendState('working')">💻 作業中</button>
+    <button onclick="sendState('coffee_break')">☕ 休憩</button>
+    <button onclick="sendState('celebrating')">🎉 完了</button>
+    <button onclick="sendState('error')">⚠️ エラー</button>
+    <button onclick="sendState('overtime')">🌙 残業</button>
+    <button onclick="sendState('commuting_out')">🚪 退勤</button>
+
+    <div class="group-label">🌅 時間帯</div>
+    <button onclick="setTimeOfDay('morning')">🌤 朝</button>
+    <button onclick="setTimeOfDay('afternoon')">☀️ 昼</button>
+    <button onclick="setTimeOfDay('evening')">🌆 夕方</button>
+    <button onclick="setTimeOfDay('night')">🌙 夜</button>
+
+    <div class="group-label">🖥 PC 画面</div>
+    <button onclick="setPcScreen('off')">🔌 OFF</button>
+    <button onclick="setPcScreen('idle')">💤 待機</button>
+    <button onclick="setPcScreen('working')">⚡ 作業中</button>
+    <button onclick="setPcScreen('error')">❗ エラー</button>
+
+    <div class="group-label">📐 サイズ</div>
+    <button onclick="setSize('small')">小 (240x160)</button>
+    <button onclick="setSize('medium')" class="active">中 (320x213)</button>
+    <button onclick="setSize('large')">大 (480x320)</button>
+  </div>
+
+  <div class="info">
+    <span id="status-line">状態: idle | 時間帯: afternoon | PC: off</span>
+  </div>
+
+  <script>
+    // ============================================================
+    // モック VS Code API — standalone preview 用
+    // ============================================================
+    window.acquireVsCodeApi = function () {
+      var state = {};
+      return {
+        getState: function () { return state; },
+        setState: function (s) { state = s; },
+        postMessage: function (msg) { console.log('[Mock] postMessage:', JSON.stringify(msg)); },
+      };
+    };
+
+    // spritesheet URI — 相対パス
+    window.__spritesheetUri = 'sprites/shachiku-employee-spritesheet.png';
+
+    // 背景画像 URI — loadBgImages() 用
+    window.__bgUris = {
+      window: 'bg/window.png',
+      plant: 'bg/plant.png',
+    };
+
+    // ============================================================
+    // 背景ペイロード (officeBackground.ts DEFAULT_ELEMENTS 相当)
+    // ============================================================
+    window.__bgPayload = {
+      elements: [
+        { id: 'floor',        type: 'floor',        position: { x: 0, y: 100 }, width: 240, height: 60,  zIndex: 0 },
+        { id: 'wall',         type: 'wall',         position: { x: 0, y: 0 },   width: 240, height: 100, zIndex: 1 },
+        { id: 'window',       type: 'window',       position: { x: 20, y: 20 },  width: 48,  height: 48,  zIndex: 2 },
+        { id: 'entrance',     type: 'wall',         position: { x: 0, y: 60 },  width: 16,  height: 50,  zIndex: 2 },
+        { id: 'exit',         type: 'wall',         position: { x: 224, y: 60 }, width: 16,  height: 50,  zIndex: 2 },
+        { id: 'desk',         type: 'desk',         position: { x: 60, y: 80 },  width: 80,  height: 30,  zIndex: 3 },
+        { id: 'water_cooler', type: 'water_cooler', position: { x: 175, y: 70 }, width: 20,  height: 40,  zIndex: 3 },
+        { id: 'plant',        type: 'plant',        position: { x: 210, y: 75 }, width: 20,  height: 35,  zIndex: 3 },
+        { id: 'pc',           type: 'pc',           position: { x: 70, y: 55 },  width: 30,  height: 28,  zIndex: 4 },
+        { id: 'documents',    type: 'documents',    position: { x: 110, y: 82 }, width: 16,  height: 20,  zIndex: 4 },
+        { id: 'coffee_cup',   type: 'coffee_cup',   position: { x: 130, y: 88 }, width: 8,   height: 10,  zIndex: 5 },
+        { id: 'clock',        type: 'clock',        position: { x: 115, y: 12 }, width: 16,  height: 16,  zIndex: 5 },
+      ],
+      colors: {
+        wall: '#E8E0D8',
+        floor: '#C8B8A8',
+        desk: '#A09888',
+        pcScreenOff: '#404048',
+        pcScreenWorking: '#88BBEE',
+        pcScreenError: '#EE4444',
+      },
+      pcScreenColors: { off: '#404048', idle: '#88BBEE', working: '#66AAFF', error: '#EE4444' },
+      timeOfDay: 'afternoon',
+      timeBasedLighting: true,
+      theme: 'default',
+      filter: { overlayColor: '#FFFFFF', overlayAlpha: 0.0, label: 'none' },
+      bgImageUris: {
+        window: 'bg/window.png',
+        plant: 'bg/plant.png',
+      },
+      drawHints: [
+        { type: 'floor', fillColor: '#C8B8A8' },
+        { type: 'wall', fillColor: '#E8E0D8' },
+        { type: 'window', fillColor: '#B8D8F0', strokeColor: '#8A7A6A', borderRadius: 2 },
+        { type: 'desk', fillColor: '#A09888', strokeColor: '#887868', borderRadius: 1 },
+        { type: 'pc', fillColor: '#606068', strokeColor: '#404048', borderRadius: 1, subElements: [{ offsetX: 2, offsetY: 2, width: 26, height: 18, color: '#404048' }] },
+        { type: 'documents', fillColor: '#F0F0E8', strokeColor: '#A0A098' },
+        { type: 'coffee_cup', fillColor: '#E8E8E8', strokeColor: '#888888', borderRadius: 2 },
+        { type: 'plant', fillColor: '#4A8A3A' },
+        { type: 'water_cooler', fillColor: '#B0C8E8', strokeColor: '#8090B0', borderRadius: 2 },
+        { type: 'clock', fillColor: '#F8F8F0', strokeColor: '#888888', borderRadius: 8 },
+        { type: 'light', fillColor: '#FFFFCC' },
+      ],
+    };
+
+    // 背景フィルター定義
+    var TIME_OF_DAY_FILTERS = {
+      morning:  { overlayColor: '#FFF5E6', overlayAlpha: 0.2, label: '朝' },
+      afternoon: { overlayColor: '#FFFFFF', overlayAlpha: 0.0, label: '昼' },
+      evening:  { overlayColor: '#FFE0B2', overlayAlpha: 0.3, label: '夕方' },
+      night:    { overlayColor: '#1A237E', overlayAlpha: 0.4, label: '夜' },
+    };
+  </script>
+
+  <!-- canvas.js を読み込み（前述の定数に依存） -->
+  <script src="canvas.js"></script>
+
+  <script>
+    // ============================================================
+    // プレビュー制御 UI
+    // ============================================================
+    var currentTimeOfDay = 'afternoon';
+    var currentPcScreen = 'off';
+    var currentState = 'idle';
+
+    // canvas.js 初期化後に初期背景を描画
+    setTimeout(function () {
+      window.handleMessage({
+        command: 'setOfficeBackground',
+        data: {
+          elements: window.__bgPayload.elements,
+          colors: window.__bgPayload.colors,
+          pcScreenColors: window.__bgPayload.pcScreenColors,
+          filter: window.__bgPayload.filter,
+          timeBasedLighting: true,
+          bgImageUris: window.__bgUris,
+        },
+      });
+      // 初期状態: 出勤アニメーション
+      window.handleMessage({ command: 'setAnimationState', data: { state: 'commuting_in', immediate: true } });
+      setTimeout(function () {
+        window.handleMessage({ command: 'setAnimationState', data: { state: 'idle', immediate: true } });
+      }, 1500);
+      document.getElementById('current-time').textContent = '⏰ 時間帯: 昼 (afternoon)';
+    }, 300);
+
+    function updateStatusLine() {
+      document.getElementById('status-line').textContent =
+        '状態: ' + currentState + ' | 時間帯: ' + currentTimeOfDay + ' | PC: ' + currentPcScreen;
+    }
+
+    function sendState(state) {
+      currentState = state;
+      window.handleMessage({ command: 'setAnimationState', data: { state: state, immediate: true } });
+      updateStatusLine();
+    }
+
+    function setTimeOfDay(tod) {
+      currentTimeOfDay = tod;
+      var filter = TIME_OF_DAY_FILTERS[tod];
+      window.handleMessage({
+        command: 'setOfficeBackground',
+        data: {
+          elements: window.__bgPayload.elements,
+          colors: window.__bgPayload.colors,
+          pcScreenColors: window.__bgPayload.pcScreenColors,
+          filter: filter,
+          timeBasedLighting: true,
+          bgImageUris: window.__bgPayload.bgImageUris,
+        },
+      });
+      document.getElementById('current-time').textContent =
+        '⏰ 時間帯: ' + filter.label + ' (' + tod + ')';
+      updateStatusLine();
+    }
+
+    function setPcScreen(state) {
+      currentPcScreen = state;
+      window.handleMessage({ command: 'setPcScreenState', data: { state: state } });
+      updateStatusLine();
+    }
+
+    function setSize(size) {
+      var dims = { small: { w: 240, h: 160 }, medium: { w: 320, h: 213 }, large: { w: 480, h: 320 } };
+      var d = dims[size];
+      window.handleMessage({
+        command: 'setPanelSize',
+        data: { size: size, dimensions: { width: d.w, height: d.h } },
+      });
+      // Button active state
+      document.querySelectorAll('.toolbar button').forEach(function (b) { b.classList.remove('active'); });
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>
