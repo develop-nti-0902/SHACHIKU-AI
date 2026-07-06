@@ -21,11 +21,11 @@ description: "Phase 1 MVP の実装タスク一覧 — 状態連動・設定制�
 
 **Purpose**: テストフレームワークの導入とテストディレクトリ構造の作成
 
-- [ ] T001 Install test dependencies — `vitest`, `@vscode/test-electron`, `@vitest/coverage-v8` を devDependencies に追加し `npm install` を実行（`extensions/shachiku-ai/package.json`）
-- [ ] T002 [P] Create `extensions/shachiku-ai/vitest.config.ts` — vitest 設定ファイル。TypeScript 設定の継承、`tests/` ディレクトリの指定、coverage 設定（v8, 目標 70%）, `@vscode/test-electron` の環境設定を含む
-- [ ] T003 [P] Update `extensions/shachiku-ai/tsconfig.json` — `tests/` ディレクトリを `include` に追加し、テストファイルが型チェック対象となるようにする
-- [ ] T004 [P] Update `extensions/shachiku-ai/.vscode/launch.json` — Extension Development Host の起動設定に加え、テスト実行タスク（vitest run）を追加する
-- [ ] T005 [P] Create `extensions/shachiku-ai/tests/` directory structure — `tests/unit/` および `tests/integration/` ディレクトリを作成し、各ディレクトリに `.gitkeep` を配置する
+- [X] T001 Install test dependencies — `vitest`, `@vscode/test-electron`, `@vitest/coverage-v8` を devDependencies に追加し `npm install` を実行（`extensions/shachiku-ai/package.json`）
+- [X] T002 [P] Create `extensions/shachiku-ai/vitest.config.ts` — vitest 設定ファイル。TypeScript 設定の継承、`tests/` ディレクトリの指定、coverage 設定（v8, 目標 70%）, `@vscode/test-electron` の環境設定を含む
+- [X] T003 [P] Update `extensions/shachiku-ai/tsconfig.json` — `tests/` ディレクトリを `include` に追加し、テストファイルが型チェック対象となるようにする
+- [X] T004 [P] Update `extensions/shachiku-ai/.vscode/launch.json` — Extension Development Host の起動設定に加え、テスト実行タスク（vitest run）を追加する
+- [X] T005 [P] Create `extensions/shachiku-ai/tests/` directory structure — `tests/unit/` および `tests/integration/` ディレクトリを作成し、各ディレクトリに `.gitkeep` を配置する
 
 **Checkpoint**: `npx vitest run` がエラーなく実行され（テストはまだ 0 件）、カバレッジレポートが出力される
 

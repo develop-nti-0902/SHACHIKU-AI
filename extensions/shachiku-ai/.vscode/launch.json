@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Extension Development Host",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/extensions/shachiku-ai"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/extensions/shachiku-ai/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: compile - extensions/shachiku-ai",
+      "sourceMaps": true
+    },
+    {
+      "name": "Run Vitest (Unit Tests)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/extensions/shachiku-ai",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vitest",
+        "run"
+      ],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
+  ]
+}

@@ -62,11 +62,17 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "tsc --noEmit",
-    "pretest": "npm run compile"
+    "pretest": "npm run compile",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",
     "@types/vscode": "^1.125.0",
-    "typescript": "^5.9.3"
+    "@vitest/coverage-v8": "^1.6.1",
+    "@vscode/test-electron": "^2.5.2",
+    "typescript": "^5.9.3",
+    "vitest": "^1.6.1"
   }
 }
