@@ -43,10 +43,10 @@ extensions/shachiku-ai/
 
 **Purpose**: Project configuration and asset preparation for Phase 2 features
 
-- [ ] T001 [P] Add Phase 2 settings (`shachiku-ai.timeBasedLighting`, `shachiku-ai.officeTheme`) to `contributes.configuration` in `extensions/shachiku-ai/package.json`
-- [ ] T002 [P] Create `media/bg/` directory and prepare placeholder PNG assets (`window.png`, `plant.png`) for background decoration elements in `extensions/shachiku-ai/media/bg/`
-- [ ] T003 Create `src/officeBackground.ts` source stub with class skeleton and interface definitions in `extensions/shachiku-ai/src/officeBackground.ts`
-- [ ] T004 Create `src/zoneManager.ts` source stub with class skeleton and zone type definitions in `extensions/shachiku-ai/src/zoneManager.ts`
+- [X] T001 [P] Add Phase 2 settings (`shachiku-ai.timeBasedLighting`, `shachiku-ai.officeTheme`) to `contributes.configuration` in `extensions/shachiku-ai/package.json`
+- [X] T002 [P] Create `media/bg/` directory and prepare placeholder PNG assets (`window.png`, `plant.png`) for background decoration elements in `extensions/shachiku-ai/media/bg/`
+- [X] T003 Create `src/officeBackground.ts` source stub with class skeleton and interface definitions in `extensions/shachiku-ai/src/officeBackground.ts`
+- [X] T004 Create `src/zoneManager.ts` source stub with class skeleton and zone type definitions in `extensions/shachiku-ai/src/zoneManager.ts`
 
 **Checkpoint**: Phase 2 configuration ready, background asset directory created, source stubs in place
 

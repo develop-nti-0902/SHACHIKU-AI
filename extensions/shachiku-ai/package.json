@@ -69,6 +69,22 @@
           "type": "boolean",
           "default": false,
           "description": "推論エンジンのデバッグログ出力"
+        },
+        "shachiku-ai.timeBasedLighting": {
+          "type": "boolean",
+          "default": true,
+          "description": "時間帯に応じた背景色調変化の有効/無効"
+        },
+        "shachiku-ai.officeTheme": {
+          "type": "string",
+          "default": "default",
+          "enum": ["default", "night", "retro"],
+          "enumDescriptions": [
+            "デフォルト（明るいオフィス）",
+            "ナイトテーマ（将来的に拡張予定）",
+            "レトロテーマ（将来的に拡張予定）"
+          ],
+          "description": "オフィス背景テーマ（Phase 2 では \"default\" のみ実装）"
         }
       }
     },
