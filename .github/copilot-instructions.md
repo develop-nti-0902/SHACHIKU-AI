@@ -1,21 +1,24 @@
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan:
-`specs/002-phase1-mvp/plan.md`
+`specs/003-phase2-office-copilot/plan.md`
 
-This feature (Phase 1 — MVP) implements:
-- WebView office panel with single employee character
-- 9 animation states (idle, commuting_in, working, coffee_break, error, celebrating, overtime, commuting_out, react_click)
-- Hybrid inference engine for Copilot state estimation (lm.selectChatModels + editor event buffering + ChatParticipant + InlineCompletion)
-- Spritesheet-based animation (Aseprite Pixel Art PNG)
-- Display/hide toggle and configuration (animationSpeed, panelSize, characterName)
-- 3-layer testing (vitest unit + @vscode/test-electron integration + manual E2E)
+This feature (Phase 2 — Office & Copilot Integration) implements:
+- Multi-layer Canvas office background (desk, PC, break area, entrance, exit, window, plant)
+- Zone-based character positioning and movement between zones
+- Time-of-day lighting (morning/afternoon/evening/night)
+- Multi-signal inference engine (StatusBarMonitor + ChatParticipant auto-attach + Task API + editor heuristic)
+- Weighted average signal integration for improved Copilot state estimation
+- 2-track ChatParticipant approach (@mention + UX enhancement / non-public API research)
+- Status bar resident icon for @mention shortcut
+- Enhanced testing framework (integration tests, lifecycle tests, 80% coverage)
+- Cross-platform validation (macOS/Windows manual testing)
 
 Key artifacts:
-- Spec: `specs/002-phase1-mvp/spec.md`
-- Plan: `specs/002-phase1-mvp/plan.md`
-- Research: `specs/002-phase1-mvp/research.md`
-- Data Model: `specs/002-phase1-mvp/data-model.md`
-- Contracts: `specs/002-phase1-mvp/contracts/message-protocol.md`
-- Quickstart: `specs/002-phase1-mvp/quickstart.md`
+- Spec: `specs/003-phase2-office-copilot/spec.md`
+- Plan: `specs/003-phase2-office-copilot/plan.md`
+- Research: `specs/003-phase2-office-copilot/research.md`
+- Data Model: `specs/003-phase2-office-copilot/data-model.md`
+- Contracts: `specs/003-phase2-office-copilot/contracts/message-protocol.md`
+- Quickstart: `specs/003-phase2-office-copilot/quickstart.md`
 <!-- SPECKIT END -->
